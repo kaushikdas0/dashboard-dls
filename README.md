@@ -32,10 +32,10 @@ Version 2, 18 December 2026.
 
 3. In a shadcn/ui and Tailwind v4 project, paste the variables from `tokens.css` into `globals.css` and map them with `@theme inline`, as shadcn's theming docs show.
 
-## Open points
+## Decided
 
-- Only the leading chart line glows for now. Glowing every line is still being decided.
-- On devices set to reduce motion, animations stay off until Replay animations is pressed. Whether to keep this is still being decided.
+- Only the leading chart line glows. The other lines stay without a glow.
+- On devices set to reduce motion, animations stay off until Replay animations is pressed.
 
 ## Licence
 

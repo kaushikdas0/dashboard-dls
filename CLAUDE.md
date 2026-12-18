@@ -22,9 +22,7 @@ This DLS is the baseline for every dashboard and every artifact built for the ow
 - Money is masked by default, with a Show button that hides it again after 60 seconds and when the tab loses focus.
 - Every sentence on the page is plain, complete English.
 
-## Open points
-
-Two choices are not settled yet. Keep the current behaviour until the owner decides.
+## Decided choices
 
 - Only the leading chart line glows, not every line.
 - On devices set to reduce motion, animations stay off until Replay animations is pressed.

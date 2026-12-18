@@ -69,7 +69,7 @@ Sizes and behaviour for each part. `components.css` implements all of them in pl
 
 - Animations play only while the root has the `motion` class, which the script adds when the device allows motion. When a card scrolls into view, it plays once: lines draw in, bars rise, fills grow and the glow lights up last.
 - A Replay animations button plays everything once, even on a device set to reduce motion.
-- On devices set to reduce motion, animations stay off until Replay is pressed. This is an open point.
+- On devices set to reduce motion, animations stay off until Replay is pressed.
 
 ## Masked money
 

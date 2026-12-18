@@ -90,10 +90,10 @@ Amounts, balances and totals are masked, with a Show button that hides them agai
 
 Every sentence on the page is plain, complete English.
 
-## Still to decide
+## Decided
 
-- Glow on every chart line, or only the leading one. For now only the leading line glows.
-- Whether to keep the handling for devices set to reduce motion. For now it stays: animations are off on those devices until Replay animations is pressed.
+- Only the leading chart line glows. The other lines stay without a glow.
+- On devices set to reduce motion, animations stay off until Replay animations is pressed.
 
 ## Checks behind version 2
 
