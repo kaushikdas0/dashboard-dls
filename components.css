@@ -1,0 +1,378 @@
+/* Dashboard DLS v2: components. Load after tokens.css.
+   Put class="panel dls ambient" on the dashboard's root element. Base parts come first, then the
+   dashboard layout, then glass, then the v2 layer (glow, glass highlights, glass cards, motion, icon taps),
+   which wins where they overlap. MIT licence, see LICENSE. */
+
+/* 1. Base parts: cards, stat tiles, buttons, inputs, tabs, badges, pills */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--muted-foreground)}
+
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-xs);padding:24px;display:flex;flex-direction:column;gap:16px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-t{font-size:16px;font-weight:600;line-height:1.3}
+.card-d{font-size:14px;color:var(--muted-foreground)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:860px){.wide{grid-template-columns:minmax(0,1fr)}}
+
+.kpi{gap:10px}
+.kpi .lab{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted-foreground);font-weight:500}
+.kpi .val{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .ft{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted-foreground)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:var(--radius-md);font-size:12px;font-weight:500;white-space:nowrap;border:1px solid transparent;line-height:1}
+.badge svg.i{width:12px;height:12px}
+.b-default{background:var(--primary);color:var(--primary-foreground)}
+.b-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.b-outline{border-color:var(--border);color:var(--foreground)}
+.b-destructive{background:var(--destructive-solid);color:#fff}
+.b-success{background:var(--success-soft);color:var(--success)}
+.b-warning{background:var(--warning-soft);color:var(--warning)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-danger{background:var(--destructive-soft);color:var(--destructive)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-md);font:500 14px/1 var(--font-sans);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn:focus-visible,.inp:focus-visible,.tabs button:focus-visible,.seg button:focus-visible,.pill:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);border-color:var(--ring)}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 90%,var(--background))}
+.btn-outline{background:var(--background);border-color:var(--border);color:var(--foreground);box-shadow:var(--shadow-xs)}
+.btn-outline:hover,.btn-ghost:hover{background:var(--accent)}
+.btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.btn-ghost{background:transparent;color:var(--foreground)}
+.btn-icon{width:36px;padding:0}
+@media (pointer:coarse){.btn,.inp,.tabs button,.seg button{min-height:44px}.btn-icon{width:44px}}
+
+.inp{height:36px;border:1px solid var(--input);border-radius:var(--radius-md);background:transparent;color:var(--foreground);font:16px var(--font-sans);padding:0 12px;box-shadow:var(--shadow-xs)}
+@media (min-width:700px){.inp{font-size:14px}}
+.field{position:relative;display:flex;align-items:center}
+.field svg.i{position:absolute;left:10px;color:var(--muted-foreground);pointer-events:none}
+.field .inp{padding-left:32px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select.inp{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted-foreground) 50%),linear-gradient(135deg,var(--muted-foreground) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+
+.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-lg);background:var(--muted);max-width:100%;overflow-x:auto}
+.tabs button{flex:none;height:30px;padding:0 12px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--muted-foreground);font:500 14px var(--font-sans);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--control-active);color:var(--foreground);box-shadow:var(--shadow-sm)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-xs)}
+.seg button{height:34px;padding:0 12px;border:0;border-right:1px solid var(--border);background:var(--background);color:var(--muted-foreground);font:500 13px var(--font-sans);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--foreground)}
+
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{height:40px;padding:0 12px;text-align:left;font-weight:500;color:var(--muted-foreground);border-bottom:1px solid var(--border);white-space:nowrap}
+.tb td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr:hover{background:color-mix(in oklch,var(--muted) 55%,transparent)}
+.tb .r{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:28px;height:28px;border-radius:999px;background:var(--muted);color:var(--muted-foreground);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted-foreground)}
+
+.empty{border:1px dashed var(--border);border-radius:var(--radius-xl);padding:40px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.empty .ic{width:44px;height:44px;border-radius:var(--radius-lg);background:var(--muted);display:grid;place-items:center;color:var(--muted-foreground)}
+.empty .ic svg.i{width:20px;height:20px}
+.empty h4{font-size:16px;font-weight:600}
+.empty p{font-size:14px;color:var(--muted-foreground);max-width:40ch}
+
+/* charts */
+.chart{position:relative}
+.chart svg.plot{display:block;width:100%;height:240px;overflow:visible}
+.chart text{font:12px var(--font-sans);fill:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:8px 10px;font-size:12px;min-width:140px;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{display:block;font-weight:600;margin-bottom:4px}
+.tip div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.tip span.k{display:flex;align-items:center;gap:6px;color:var(--muted-foreground)}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted-foreground)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.parts{display:flex;flex-direction:column;gap:12px}
+.part .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.part .trk{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.part .fil{height:100%;border-radius:999px}
+
+/* masked */
+.mask{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--background);color:var(--foreground);font:500 12px var(--font-sans);cursor:pointer}
+@media (pointer:coarse){.pill{min-height:44px}}
+
+
+
+/* 2. Dashboard layout */
+.dls :is(h1,h2,h3,h4,h5,p){margin:0}
+.panel{font-family:var(--font-sans);container-type:inline-size;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--background);color:var(--foreground);padding:clamp(14px,2vw,20px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ph h3{font-size:16px;font-weight:600}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted-foreground)}
+.tag.new{color:var(--foreground)}
+.sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw5 i{display:block;height:40px;border-radius:var(--radius-sm)}
+.sw5 b{display:block;font-size:12px;font-weight:500;margin-top:6px}
+.sw5 code{display:block;font-size:11px;color:var(--muted-foreground)}
+.k2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k2 .card{padding:16px;gap:8px}
+.k2 .val{font-size:26px}
+.chart svg{display:block;width:100%;height:180px;overflow:visible}
+.chart text{font:11px var(--font-sans);fill:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.chart .lbl{fill:var(--foreground);font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--muted-foreground)}
+.panel.ambient{background:var(--ambient),var(--background)}
+.navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);min-width:0}
+.navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.navbar .sp{flex:1}
+.navbar .tabs{min-width:0}
+@container (max-width:430px){.navbar .brand{display:none}}
+.grp{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel .card-t{font-size:14px}.panel .card-d{font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl .field{flex:1 1 160px}
+
+/* 3. Glass */
+/* Dashboard DLS v2: iOS-style shapes and glass.
+   Pill shapes for every control, frosted glass for cards, bars, menus and tooltips.
+   Put .ambient on the page (or any large container) so the glass has a soft glow to blur. */
+.ambient{background:var(--ambient),var(--background)}
+.dls .card,.dls.card{background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-shadow),var(--glass-edge)}
+.dls .badge{border-radius:var(--radius-pill);height:24px;padding:0 10px}
+.dls .b-outline{background:var(--glass);border-color:var(--glass-border)}
+.dls .btn{border-radius:var(--radius-pill);height:38px;padding:0 18px;transition:background .15s,color .15s,transform .1s}
+.dls .btn:active{transform:scale(.97)}
+.dls .btn-outline,.dls .btn-secondary{background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);box-shadow:var(--glass-edge);color:var(--foreground)}
+.dls .btn-outline:hover,.dls .btn-secondary:hover,.dls .btn-ghost:hover{background:var(--glass-strong)}
+.dls .btn-icon{width:38px;padding:0}
+.dls .inp{border-radius:var(--radius-pill);height:38px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);box-shadow:var(--glass-edge)}
+.dls  textarea.inp{border-radius:var(--radius-lg);height:auto;padding:12px 16px}
+.dls .field .inp{padding-left:36px}
+.dls .field svg.i{left:14px;z-index:1}
+.dls  select.inp{padding-right:34px;background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%}
+.dls .tabs,.dls .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-edge);overflow:visible}
+.dls .tabs button,.dls .seg button{height:32px;padding:0 14px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted-foreground);font:500 13px var(--font-sans);transition:background .2s,color .2s}
+.dls .tabs button[aria-selected=true],.dls .seg button[aria-pressed=true]{background:var(--glass-active);color:var(--foreground);box-shadow:0 1px 3px rgb(0 0 0 / 12%)}
+.dls .tw{border-radius:var(--radius-lg);border-color:var(--glass-border)}
+.dls .tip{background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);border-radius:var(--radius-lg)}
+.dls .empty{border-radius:var(--radius-xl)}
+.dls .empty .ic,.dls .av{border-radius:var(--radius-pill)}
+.dls .sw{border-radius:var(--radius-pill)}
+.dls .pill{background:var(--glass);border-color:var(--glass-border)}
+/* Floating glass nav bar */
+.dls .navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-edge);min-width:0}
+.dls .navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.dls .navbar .sp{flex:1}
+@media (pointer:coarse){.dls .btn,.dls .inp,.dls .tabs button,.dls .seg button{min-height:44px}G.btn-icon{width:44px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dls .card,.dls.card,.dls .inp,.dls .tabs,.dls .seg,.dls .navbar,.dls .btn-outline,.dls .btn-secondary{background:var(--card)}}
+
+
+/* 4. v2 layer */
+/* v4: the 8 design-review changes. Scope: .dls */
+.panel.dls{gap:28px}
+.dls{font-family:var(--font-sans)}
+.dls.ambient{background:var(--ambient),var(--background)}
+.dls .grp{gap:12px}
+/* 1. Glass only on the floating layer: content is solid */
+.dls .card,.dls.card{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--border);border-radius:22px;box-shadow:inset 0 1px 0 rgb(255 255 255 / 4%)}
+.dls .btn-outline,.dls .btn-secondary{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.dls .btn-outline:hover,.dls .btn-secondary:hover,.dls .btn-ghost:hover{background:var(--fill-strong)}
+.dls .btn{transition:background .2s var(--ease),transform .2s var(--ease)}
+.dls .btn:active,.dls .btn.pressed{transform:scale(.97)}
+.dls .inp{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.dls .inp:focus-visible,.dls button:focus-visible{outline:2px solid rgb(255 255 255 / 60%);outline-offset:2px}
+.dls .seg{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.dls .navbar .tabs{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+/* 7. One sliding motion: equal segments, a thumb that moves by transform only */
+.dls .seg,.dls .tabs,.dls .tabbar{position:relative;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
+.dls .seg,.dls .tabs{display:inline-grid}
+.dls .navbar .tabs button{height:34px}
+.dls .seg button,.dls .tabs button,.dls .tabbar button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;color:var(--muted-foreground);transition:color .25s var(--ease)}
+.dls .seg button[aria-pressed=true],.dls .tabs button[aria-selected=true],.dls .tabbar button[aria-current=page]{color:var(--foreground)}
+.dls .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:var(--radius-pill);background:var(--fill-strong);box-shadow:0 1px 2px rgb(0 0 0 / 30%);transform:translateX(calc(var(--i) * 100%));transition:transform .34s var(--ease)}
+.dls .navbar .tabs .thumb{top:0;bottom:0;left:0;width:calc(100% / var(--n))}
+/* 2. Neon for data only: badges are grey pills, colour sits in the icon */
+.dls .badge.b-success,.dls .badge.b-warning,.dls .badge.b-danger,.dls .badge.b-info{background:var(--fill);color:var(--foreground)}
+.dls .b-success svg.i{color:var(--success)}.dls .b-warning svg.i{color:var(--warning)}.dls .b-danger svg.i{color:var(--destructive)}.dls .b-info svg.i{color:var(--info)}
+.dls .legend button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 10px;border-radius:var(--radius-pill);min-height:32px;color:var(--muted-foreground);transition:background .2s var(--ease),color .2s var(--ease)}
+.dls .legend button[aria-pressed=true]{background:var(--fill);color:var(--foreground)}
+.dls .legend button:focus-visible{outline:2px solid rgb(255 255 255 / 60%);outline-offset:2px}
+.dls .legend{gap:4px}
+.dls path.s{transition:opacity .24s var(--ease),stroke-width .24s var(--ease),filter .24s var(--ease)}
+.dls svg.dim path.s:not(.on){opacity:.32}
+.dls svg.dim path.s.on{stroke-width:2.5}
+/* 4. Stronger type scale */
+.dls .ph h3{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.dls .card-t{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.dls .card-d{font-size:13px}
+.dls .sw5 b{font-size:13px;font-weight:600}
+.dls .sw5 i{height:44px;border-radius:12px}
+/* 5. Simpler stat tiles: trend as text beside the number */
+.dls .kpi{gap:4px}
+.dls .kpi .lab{font-size:13px}
+.dls .kpi .val{font-size:34px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
+.trend{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.trend svg.i{width:14px;height:14px}
+.trend span{color:var(--muted-foreground);font-weight:400;margin-left:2px}
+.dls .k2 .card{container-type:inline-size}
+.trend{flex-wrap:wrap}.trend b{font-weight:600;white-space:nowrap}
+@container (max-width:200px){.trend span{flex-basis:100%;margin-left:0}}
+@container (max-width:350px){.dls .sws{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
+.trend.good{color:var(--success)}.trend.bad{color:var(--destructive)}
+/* 8. Phone: tab bar at the bottom */
+.tabbar,.dls .tabbar{display:none}
+@container (max-width:430px){
+  .panel.dls{padding-bottom:84px}/*tabbar-pad*/
+  .dls .navbar .tabs{display:none}
+  .dls .navbar .brand{display:block}
+  .dls .sws{gap:6px}.dls .sw5 b{font-size:11px}.dls .sw5 code{font-size:10px}
+  .dls .tabbar{display:grid;position:sticky;bottom:14px;z-index:3;margin:0 6px;padding:6px;border-radius:var(--radius-pill);background:rgb(30 32 38 / 72%);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:0 10px 30px -8px rgb(0 0 0 / 60%),var(--glass-edge)}
+  .dls .tabbar button{border:0;font:500 11px var(--font-sans);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;min-height:48px;border-radius:var(--radius-pill);cursor:pointer}
+  .dls .tabbar svg.i{width:20px;height:20px}
+  .dls .tabbar .thumb{top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / var(--n))}
+}
+@media (pointer:coarse){.dls .legend button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.dls .thumb{transition:none}.dls .btn{transition:background .2s}.dls .btn:active,.dls .legend button:active,.dls .tabbar button:active svg.i,.dls .btn.pressed,.dls .legend button.pressed,.dls .tabbar button.pressed svg.i,.dls .replay.pressed{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dls .navbar,.dls .tabbar{background:var(--popover)}}
+/* 9. Glow under every fluorescent mark. Shapes only: text never glows, so contrast is unchanged. */
+.dls .sw5 i{box-shadow:var(--glow-swatch) var(--g)}
+.dls .sw{box-shadow:var(--glow-dot) var(--g)}
+.dls .part .trk{overflow:visible}.dls .fil{border-radius:999px;box-shadow:var(--glow-fill) var(--g)}
+.dls svg path.s.on,.dls svg path.hlbar{filter:drop-shadow(0 0 var(--glow-line) var(--g)) drop-shadow(0 4px 8px var(--g))}
+.dls svg.dim path.s:not(.on){filter:none}
+.dls .trend svg.i,.dls .badge svg.i{filter:drop-shadow(0 0 var(--glow-icon) color-mix(in oklch, currentColor 60%, transparent))}
+.dls .tabbar,.dls .navbar{--g:transparent}
+@media (prefers-reduced-transparency:reduce){
+  .dls .sw5 i,.dls .sw,.dls .fil{box-shadow:none}
+  .dls svg path.s.on,.dls svg path.hlbar,.dls .trend svg.i,.dls .badge svg.i{filter:none}
+}
+@media (forced-colors:active),print{
+  .dls .sw5 i,.dls .sw,.dls .fil{box-shadow:none}
+  .dls svg path,.dls svg.i{filter:none}
+}
+
+/* 10. Micro animations (Impeccable animate, Operate mode). Thesis: the data arrives once and the glow blooms last;
+   everything else is quick feedback. Transform, opacity and filter only. Default state is fully visible. */
+.dls .legend button{transition:background .2s var(--ease),color .2s var(--ease),transform .12s var(--ease)}
+.dls .legend button:active,.dls .legend button.pressed{transform:scale(.96)}
+.dls .tabbar button svg.i{transition:transform .12s var(--ease)}
+.dls .tabbar button:active svg.i,.dls .tabbar button.pressed svg.i{transform:scale(.88)}
+
+@keyframes v4-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes v4-fade{from{opacity:0}}
+@keyframes v4-bloom{from{filter:none}}
+@keyframes v4-grow-y{from{transform:scaleY(0)}}
+@keyframes v4-grow-x{from{transform:scaleX(0)}}
+/* Entrances run only while the panel has .motion: added by script when the device allows motion,
+   or for one run when Replay is pressed. Each card plays when it scrolls into view. */
+.dls.motion .card:not(.in) path.s.on{stroke-dasharray:1;stroke-dashoffset:1}
+.dls.motion .card:not(.in) path.s:not(.on),.dls.motion .card:not(.in) path.bar,.dls.motion .card:not(.in) text.lbl{opacity:0}
+.dls.motion .card:not(.in) .fil{transform:scaleX(0)}
+.dls.motion svg.enter path.s.on{stroke-dasharray:1;animation:v4-draw .8s cubic-bezier(.16,1,.3,1) both,v4-bloom .5s ease-out .6s both}
+.dls.motion svg.enter path.s:not(.on){animation:v4-fade .4s ease-out .25s both}
+.dls.motion path.bar{transform-box:fill-box;transform-origin:50% 100%}
+.dls.motion svg.enter path.bar{animation:v4-grow-y .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 20ms)}
+.dls.motion svg.enter path.hlbar{animation:v4-grow-y .6s cubic-bezier(.16,1,.3,1) .22s both,v4-bloom .45s ease-out .7s both}
+.dls.motion svg.enter text.lbl{animation:v4-fade .3s ease-out .65s both}
+.dls.motion .fil{transform-origin:0 50%}
+.dls.motion .card.in .fil{animation:v4-grow-x .6s cubic-bezier(.16,1,.3,1) both,v4-bloom .4s ease-out both;animation-delay:calc(var(--i) * 40ms),calc(var(--i) * 40ms + .45s)}
+.dls .replay{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--radius-pill);border:1px solid var(--glass-border);background:var(--fill);color:var(--fg);font:500 13px var(--font-sans);cursor:pointer;transition:background .2s var(--ease),transform .12s var(--ease)}
+.dls .replay:hover{background:var(--fill-strong)}
+.dls .replay:active,.dls .replay.pressed{transform:scale(.96)}
+.dls .replay svg.i{width:16px;height:16px}
+.dls .mnote{margin:-6px 0 14px;font-size:12px;color:var(--muted-fg)}
+.dls .mnote[hidden]{display:none}
+.dls .ph .acts{display:flex;align-items:center;gap:8px}
+
+@media (prefers-reduced-motion:reduce){.dls .btn:active,.dls .legend button:active,.dls .tabbar button:active svg.i,.dls .replay:active,.dls .btn.pressed,.dls .legend button.pressed,.dls .tabbar button.pressed svg.i,.dls .replay.pressed{transform:none}}
+
+/* 11. Icon taps (SF Symbols style): each icon moves the way its meaning suggests, once per tap.
+   Bell wiggles, refresh and settings spin, done draws its tick, favourite/like/save pop and fill
+   with their highlight colour and glow, arrows nudge their way, everything else does a soft bounce. */
+.dls .ibtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.dls .ib{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:10px 4px;border:1px solid var(--border);border-radius:18px;background:var(--fill);color:var(--fg);font:500 12px var(--font-sans);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s var(--ease),transform .12s var(--ease)}
+.dls .ib:hover{background:var(--fill-strong)}
+.dls .ib:active,.dls .ib.pressed{transform:scale(.96)}
+.dls .ib svg.i{width:22px;height:22px;transition:fill .2s var(--ease),color .2s var(--ease),filter .25s var(--ease)}
+.dls .ib span{color:var(--muted-fg)}
+.dls .ib[aria-pressed=true] svg.i{color:var(--c);fill:var(--c);filter:drop-shadow(0 0 3px var(--g)) drop-shadow(0 3px 6px var(--g))}
+.dls svg.i{transform-origin:50% 50%}
+@keyframes ic-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@keyframes ic-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ic-pop{0%{transform:scale(1)}40%{transform:scale(1.32)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes ic-nudge-right{0%,100%{transform:translateX(0)}45%{transform:translateX(4px)}}
+@keyframes ic-nudge-down{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+@keyframes ic-bounce{0%,100%{transform:scale(1)}40%{transform:scale(.84)}75%{transform:scale(1.08)}}
+@keyframes ic-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.dls.motion svg.i.ic-wiggle{transform-origin:50% 12%;animation:ic-wiggle .42s ease-in-out}
+.dls.motion svg.i.ic-spin{animation:ic-spin .5s cubic-bezier(.16,1,.3,1)}
+.dls.motion svg.i.ic-pop{animation:ic-pop .32s cubic-bezier(.16,1,.3,1)}
+.dls.motion svg.i.ic-nudge-right{animation:ic-nudge-right .28s ease-out}
+.dls.motion svg.i.ic-nudge-down{animation:ic-nudge-down .28s ease-out}
+.dls.motion svg.i.ic-bounce{animation:ic-bounce .28s cubic-bezier(.16,1,.3,1)}
+.dls.motion svg.i.ic-tick .tk{stroke-dasharray:1;animation:ic-tick .26s ease-out .04s both}
+@media (prefers-reduced-motion:reduce){.dls .ib:active,.dls .ib.pressed{transform:none}}
+@media (forced-colors:active),print{.dls .ib[aria-pressed=true] svg.i{filter:none}}
+@media (prefers-reduced-transparency:reduce){.dls .ib[aria-pressed=true] svg.i{filter:none}}
+
+.dls .ib[data-ic=tick][aria-pressed=true] svg.i{fill:none}
+.dls .ib[aria-pressed=true] span{color:var(--fg)}
+
+/* 12. Liquid glass highlights.
+   Every coloured shape and every selected state is a piece of glass: a tinted body that
+   fades toward the bottom, a bright top rim, a sheen across the upper half, and the glow
+   stays underneath. Text never sits on tinted glass except the red badge, kept near-opaque. */
+.dls{--rim:inset 0 1px 0 rgb(255 255 255 / 55%);--edge:inset 0 0 0 1px rgb(255 255 255 / 14%);--sheen:linear-gradient(180deg,rgb(255 255 255 / 26%) 0%,rgb(255 255 255 / 6%) 44%,transparent 50%)}
+.dls .sw5 i{position:relative;overflow:hidden;
+  background:var(--sheen),linear-gradient(180deg,var(--c),color-mix(in oklch,var(--c) 86%,transparent));
+  box-shadow:var(--rim),inset 0 0 0 1px color-mix(in oklch,var(--c) 40%,rgb(255 255 255 / 40%)),inset 0 -8px 12px -10px rgb(0 0 0 / 22%),var(--glow-swatch) var(--g);
+  -webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8)}
+.dls .part .trk{background:rgb(255 255 255 / 6%);box-shadow:inset 0 1px 2px rgb(0 0 0 / 45%),inset 0 -1px 0 rgb(255 255 255 / 6%)}
+.dls .fil{background:linear-gradient(180deg,rgb(255 255 255 / 45%) 0%,rgb(255 255 255 / 10%) 45%,transparent 55%),linear-gradient(180deg,var(--c),color-mix(in oklch,var(--c) 88%,transparent));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 60%),inset 0 0 0 1px color-mix(in oklch,var(--c) 50%,rgb(255 255 255 / 35%)),var(--glow-fill) var(--g)}
+.dls svg path.hlbar.hlsheen{filter:none}
+/* Clear glass for selected states: the sliding thumbs, the picked legend name, the white button and badge */
+.dls .thumb{background:linear-gradient(180deg,rgb(255 255 255 / 22%),rgb(255 255 255 / 9%));
+  box-shadow:var(--rim),var(--edge),0 4px 14px -4px rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8)}
+.dls .legend button[aria-pressed=true]{background:linear-gradient(180deg,rgb(255 255 255 / 16%),rgb(255 255 255 / 6%));box-shadow:var(--rim),var(--edge)}
+.dls .btn-default{background:linear-gradient(180deg,#fff 0%,rgb(235 238 244) 55%,rgb(214 218 226) 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(0 0 0 / 12%),0 6px 16px -6px rgb(255 255 255 / 30%)}
+.dls .badge.b-default{background:linear-gradient(180deg,#fff,rgb(222 226 234));box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(0 0 0 / 10%)}
+.dls .badge.b-destructive{background:linear-gradient(180deg,rgb(255 255 255 / 10%),transparent 50%),linear-gradient(180deg,var(--destructive-solid),color-mix(in oklch,var(--destructive-solid) 85%,black 15%));
+  box-shadow:var(--rim),inset 0 0 0 1px rgb(255 255 255 / 18%),0 4px 12px -4px color-mix(in oklch,var(--destructive-solid) 60%,transparent)}
+/* The grey pills pick up the same rim so the whole set reads as one material */
+.dls .badge.b-success,.dls .badge.b-warning,.dls .badge.b-danger,.dls .badge.b-info,.dls .btn-outline,.dls .btn-secondary,.dls .replay,.dls .seg{box-shadow:inset 0 1px 0 rgb(255 255 255 / 12%),inset 0 0 0 1px rgb(255 255 255 / 5%)}
+/* Icon tiles: a tapped toggle turns into tinted glass in its own colour */
+.dls .ib{box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%)}
+.dls .ib[aria-pressed=true]{background:var(--sheen),linear-gradient(180deg,color-mix(in oklch,var(--c) 26%,transparent),color-mix(in oklch,var(--c) 10%,transparent));
+  border-color:color-mix(in oklch,var(--c) 45%,transparent);box-shadow:var(--rim),0 6px 18px -8px var(--g)}
+@media (prefers-reduced-transparency:reduce){
+  .dls .sw5 i,.dls .fil{background:var(--c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dls .thumb{background:var(--fill-strong);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dls .ib[aria-pressed=true]{background:var(--fill-strong)}
+}
+@media (forced-colors:active),print{.dls .sw5 i,.dls .fil{background:var(--c)}}
+
+/* 13. Glass cards. Cards become frosted glass over a
+   softly coloured backdrop, so the blur has something to show. Text sits on a dark, mostly opaque
+   base, so contrast stays the same as the solid cards. */
+.panel.dls.ambient{background:
+  radial-gradient(45% 20% at 90% 8%,color-mix(in oklch,var(--hl-1) 22%,transparent),transparent 70%),
+  radial-gradient(50% 18% at 4% 34%,color-mix(in oklch,var(--hl-3) 20%,transparent),transparent 70%),
+  radial-gradient(48% 16% at 94% 58%,color-mix(in oklch,var(--hl-5) 22%,transparent),transparent 70%),
+  radial-gradient(50% 16% at 8% 84%,color-mix(in oklch,var(--hl-2) 14%,transparent),transparent 70%),
+  var(--ambient),var(--background)}
+.dls .card,.dls.card{
+  background:linear-gradient(160deg,rgb(255 255 255 / 9%) 0%,rgb(255 255 255 / 4%) 40%,rgb(255 255 255 / 3%) 100%),rgb(16 18 23 / 44%);
+  -webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);
+  border:1px solid rgb(255 255 255 / 10%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 22%),inset 0 0 0 1px rgb(255 255 255 / 3%),0 18px 40px -20px rgb(0 0 0 / 70%)}
+@media (prefers-reduced-transparency:reduce){
+  .dls .card,.dls.card{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .panel.dls.ambient{background:var(--ambient),var(--background)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dls .card{background:var(--card)}}
+@media (forced-colors:active),print{.dls .card{background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
+

@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard design language</title>
+<meta name="claude:search" content="A design language for personal dashboards: dark only, black, white and grey with fluorescent highlight colours that glow, iOS 27 style pills and liquid glass, micro animations and icon tap animations, with a live sample dashboard, colour tokens and rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  /* shadcn base (Neutral) */
+  --radius: 1rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: #c04448;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* DLS highlights: the only hues allowed in a dashboard. Validated for colour-blind separation (light surface #ffffff). */
+  --hl-1: #7985d1;  /* periwinkle: the one series or value to watch */
+  --hl-2: #975532;  /* clay */
+  --hl-3: #2a9cae;  /* glacier */
+  --hl-4: #557523;  /* pistachio */
+  --hl-5: #b770a8;  /* orchid */
+
+  /* Charts: shadcn chart slots mapped to the validated highlight order */
+  --chart-1: var(--hl-1);
+  --chart-2: var(--hl-2);
+  --chart-3: var(--hl-3);
+  --chart-4: var(--hl-4);
+  --chart-5: var(--hl-5);
+  /* Monochrome chart ramp: the default for every chart */
+  --chart-mono-1: #171717;
+  --chart-mono-2: #737373;
+  --chart-mono-3: #a1a1a1;
+  --chart-mono-4: #d4d4d4;
+  --chart-grid: #e5e5e5;
+
+  /* Status: always shown with an icon and a word, never colour alone */
+  --success: #1c7b5a;           /* text and icon ink, 5.2:1 on white */
+  --success-soft: #e7fbf1;
+  --warning: #9d5a09;           /* 5.4:1 on white */
+  --warning-soft: #fff4e6;
+  --info: #2e69b2;              /* 5.6:1 on white */
+  --info-soft: #eaf6ff;
+  --destructive-soft: #ffefee;
+  --destructive-solid: #bd4045;  /* solid destructive badge or button, white text */
+
+  /* Controls */
+  --control-active: oklch(1 0 0);  /* selected tab or segment surface */
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale (shadcn formula) */
+  --radius-sm: calc(var(--radius) * 0.625); /* 10px: swatches, small tiles */
+  --radius-md: calc(var(--radius) * 0.875); /* 14px: text areas, table frames */
+  --radius-lg: calc(var(--radius) * 1.125); /* 18px: popovers, menus, tooltips */
+  --radius-xl: calc(var(--radius) * 1.5);   /* 24px: cards, panels, sheets */
+  --radius-pill: 9999px;                    /* buttons, inputs, tabs, segmented controls, badges, nav bar */
+
+  /* Glass (iOS-style frosted surfaces). Cards, nav, tabs and controls sit on --glass
+     and blur what is behind them. Text always uses the normal text tokens. */
+  --glass: rgb(255 255 255 / 70%);
+  --glass-strong: rgb(255 255 255 / 78%);
+  --glass-active: #ffffff;
+  --glass-border: rgb(0 0 0 / 8%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 85%);
+  --glass-shadow: 0 8px 24px -6px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 4%);
+  --glass-blur: 24px;
+  --glass-filter: blur(var(--glass-blur)) saturate(170%);
+  /* Soft colour glow behind the glass, so the frosting has something to blur.
+     It stays faint; the page still reads as black, white and grey. */
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 18%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);
+
+  /* Spacing (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: #ff8a8f;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6d3fe0;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Highlights stepped for dark surfaces (validated on #0a0a0a and #171717) */
+  --hl-1: #00eef8;  /* cyan: the one series or value to watch */
+  --hl-2: #8ff742;  /* lime */
+  --hl-3: #ff58c5;  /* magenta */
+  --hl-4: #ff9246;  /* tangerine */
+  --hl-5: #af87ff;  /* electric violet */
+
+  --chart-mono-1: #e5e5e5;
+  --chart-mono-2: #a1a1a1;
+  --chart-mono-3: #737373;
+  --chart-mono-4: #404040;
+  --chart-grid: #262626;
+
+  --success: #00f5a0;
+  --success-soft: rgb(0 245 160 / 12%);
+  --warning: #ffd60a;
+  --warning-soft: rgb(255 214 10 / 12%);
+  --info: #5ac8fa;
+  --info-soft: rgb(90 200 250 / 12%);
+  --destructive-soft: rgb(255 138 143 / 12%);
+  --destructive-solid: #d42a3a;
+  --control-active: oklch(1 0 0 / 15%);
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+  --glass: rgb(255 255 255 / 6%);
+  --glass-strong: rgb(255 255 255 / 10%);
+  --glass-active: rgb(255 255 255 / 18%);
+  --glass-border: rgb(255 255 255 / 11%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 9%);
+  --glass-shadow: 0 12px 32px -8px rgb(0 0 0 / 55%);
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 14%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);}
+:root[data-theme="dark"]{color-scheme:dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: #ff8a8f;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6d3fe0;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Highlights stepped for dark surfaces (validated on #0a0a0a and #171717) */
+  --hl-1: #00eef8;  /* cyan: the one series or value to watch */
+  --hl-2: #8ff742;  /* lime */
+  --hl-3: #ff58c5;  /* magenta */
+  --hl-4: #ff9246;  /* tangerine */
+  --hl-5: #af87ff;  /* electric violet */
+
+  --chart-mono-1: #e5e5e5;
+  --chart-mono-2: #a1a1a1;
+  --chart-mono-3: #737373;
+  --chart-mono-4: #404040;
+  --chart-grid: #262626;
+
+  --success: #00f5a0;
+  --success-soft: rgb(0 245 160 / 12%);
+  --warning: #ffd60a;
+  --warning-soft: rgb(255 214 10 / 12%);
+  --info: #5ac8fa;
+  --info-soft: rgb(90 200 250 / 12%);
+  --destructive-soft: rgb(255 138 143 / 12%);
+  --destructive-solid: #d42a3a;
+  --control-active: oklch(1 0 0 / 15%);
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+  --glass: rgb(255 255 255 / 6%);
+  --glass-strong: rgb(255 255 255 / 10%);
+  --glass-active: rgb(255 255 255 / 18%);
+  --glass-border: rgb(255 255 255 / 11%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 9%);
+  --glass-shadow: 0 12px 32px -8px rgb(0 0 0 / 55%);
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 14%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: #ff8a8f;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6d3fe0;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Highlights stepped for dark surfaces (validated on #0a0a0a and #171717) */
+  --hl-1: #00eef8;  /* cyan: the one series or value to watch */
+  --hl-2: #8ff742;  /* lime */
+  --hl-3: #ff58c5;  /* magenta */
+  --hl-4: #ff9246;  /* tangerine */
+  --hl-5: #af87ff;  /* electric violet */
+
+  --chart-mono-1: #e5e5e5;
+  --chart-mono-2: #a1a1a1;
+  --chart-mono-3: #737373;
+  --chart-mono-4: #404040;
+  --chart-grid: #262626;
+
+  --success: #00f5a0;
+  --success-soft: rgb(0 245 160 / 12%);
+  --warning: #ffd60a;
+  --warning-soft: rgb(255 214 10 / 12%);
+  --info: #5ac8fa;
+  --info-soft: rgb(90 200 250 / 12%);
+  --destructive-soft: rgb(255 138 143 / 12%);
+  --destructive-solid: #d42a3a;
+  --control-active: oklch(1 0 0 / 15%);
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+  --glass: rgb(255 255 255 / 6%);
+  --glass-strong: rgb(255 255 255 / 10%);
+  --glass-active: rgb(255 255 255 / 18%);
+  --glass-border: rgb(255 255 255 / 11%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 9%);
+  --glass-shadow: 0 12px 32px -8px rgb(0 0 0 / 55%);
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 14%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);}}
+.now-l{color-scheme:light;
+  /* shadcn base (Neutral) */
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* DLS highlights: the only hues allowed in a dashboard. Validated for colour-blind separation (light surface #ffffff). */
+  --hl-1: #155dfc;  /* blue: the one series or value to watch, links, selected state */
+  --hl-2: #009966;  /* emerald */
+  --hl-3: #f54900;  /* orange */
+  --hl-4: #ad46ff;  /* violet */
+  --hl-5: #ff2056;  /* rose */
+
+  /* Charts: shadcn chart slots mapped to the validated highlight order */
+  --chart-1: var(--hl-1);
+  --chart-2: var(--hl-2);
+  --chart-3: var(--hl-3);
+  --chart-4: var(--hl-4);
+  --chart-5: var(--hl-5);
+  /* Monochrome chart ramp: the default for every chart */
+  --chart-mono-1: #171717;
+  --chart-mono-2: #737373;
+  --chart-mono-3: #a1a1a1;
+  --chart-mono-4: #d4d4d4;
+  --chart-grid: #e5e5e5;
+
+  /* Status: always shown with an icon and a word, never colour alone */
+  --success: #007a55;           /* text and icon ink, 5.4:1 on white */
+  --success-soft: #ecfdf5;
+  --warning: #bb4d00;           /* 5.0:1 on white */
+  --warning-soft: #fffbeb;
+  --info: #155dfc;              /* 5.3:1 on white */
+  --info-soft: #eff6ff;
+  --destructive-soft: #fef2f2;
+  --destructive-solid: oklch(0.577 0.245 27.325);  /* solid destructive badge or button, white text */
+
+  /* Controls */
+  --control-active: oklch(1 0 0);  /* selected tab or segment surface */
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale (shadcn formula) */
+  --radius-sm: calc(var(--radius) * 0.6);  /* 6px: badges, small chips */
+  --radius-md: calc(var(--radius) * 0.8);  /* 8px: buttons, inputs, tabs */
+  --radius-lg: var(--radius);              /* 10px: popovers, menus */
+  --radius-xl: calc(var(--radius) * 1.4);  /* 14px: cards, panels */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);}
+.now-d{color-scheme:dark;
+  /* shadcn base (Neutral) */
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* DLS highlights: the only hues allowed in a dashboard. Validated for colour-blind separation (light surface #ffffff). */
+  --hl-1: #155dfc;  /* blue: the one series or value to watch, links, selected state */
+  --hl-2: #009966;  /* emerald */
+  --hl-3: #f54900;  /* orange */
+  --hl-4: #ad46ff;  /* violet */
+  --hl-5: #ff2056;  /* rose */
+
+  /* Charts: shadcn chart slots mapped to the validated highlight order */
+  --chart-1: var(--hl-1);
+  --chart-2: var(--hl-2);
+  --chart-3: var(--hl-3);
+  --chart-4: var(--hl-4);
+  --chart-5: var(--hl-5);
+  /* Monochrome chart ramp: the default for every chart */
+  --chart-mono-1: #171717;
+  --chart-mono-2: #737373;
+  --chart-mono-3: #a1a1a1;
+  --chart-mono-4: #d4d4d4;
+  --chart-grid: #e5e5e5;
+
+  /* Status: always shown with an icon and a word, never colour alone */
+  --success: #007a55;           /* text and icon ink, 5.4:1 on white */
+  --success-soft: #ecfdf5;
+  --warning: #bb4d00;           /* 5.0:1 on white */
+  --warning-soft: #fffbeb;
+  --info: #155dfc;              /* 5.3:1 on white */
+  --info-soft: #eff6ff;
+  --destructive-soft: #fef2f2;
+  --destructive-solid: oklch(0.577 0.245 27.325);  /* solid destructive badge or button, white text */
+
+  /* Controls */
+  --control-active: oklch(1 0 0);  /* selected tab or segment surface */
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale (shadcn formula) */
+  --radius-sm: calc(var(--radius) * 0.6);  /* 6px: badges, small chips */
+  --radius-md: calc(var(--radius) * 0.8);  /* 8px: buttons, inputs, tabs */
+  --radius-lg: var(--radius);              /* 10px: popovers, menus */
+  --radius-xl: calc(var(--radius) * 1.4);  /* 14px: cards, panels */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Highlights stepped for dark surfaces (validated on #0a0a0a and #171717) */
+  --hl-1: #2b7fff;
+  --hl-2: #00af74;
+  --hl-3: #eb7200;
+  --hl-4: #ad46ff;
+  --hl-5: #ff2056;
+
+  --chart-mono-1: #e5e5e5;
+  --chart-mono-2: #a1a1a1;
+  --chart-mono-3: #737373;
+  --chart-mono-4: #404040;
+  --chart-grid: #262626;
+
+  --success: #00d492;
+  --success-soft: oklch(0.696 0.17 162.48 / 14%);
+  --warning: #ffb900;
+  --warning-soft: oklch(0.828 0.189 84.429 / 14%);
+  --info: #51a2ff;
+  --info-soft: oklch(0.623 0.214 259.815 / 16%);
+  --destructive-soft: oklch(0.704 0.191 22.216 / 14%);
+  --destructive-solid: oklch(0.577 0.245 27.325 / 60%);
+  --control-active: oklch(1 0 0 / 15%);
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);}
+.new-l{color-scheme:light;
+  /* shadcn base (Neutral) */
+  --radius: 1rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: #c04448;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* DLS highlights: the only hues allowed in a dashboard. Validated for colour-blind separation (light surface #ffffff). */
+  --hl-1: #7985d1;  /* periwinkle: the one series or value to watch */
+  --hl-2: #975532;  /* clay */
+  --hl-3: #2a9cae;  /* glacier */
+  --hl-4: #557523;  /* pistachio */
+  --hl-5: #b770a8;  /* orchid */
+
+  /* Charts: shadcn chart slots mapped to the validated highlight order */
+  --chart-1: var(--hl-1);
+  --chart-2: var(--hl-2);
+  --chart-3: var(--hl-3);
+  --chart-4: var(--hl-4);
+  --chart-5: var(--hl-5);
+  /* Monochrome chart ramp: the default for every chart */
+  --chart-mono-1: #171717;
+  --chart-mono-2: #737373;
+  --chart-mono-3: #a1a1a1;
+  --chart-mono-4: #d4d4d4;
+  --chart-grid: #e5e5e5;
+
+  /* Status: always shown with an icon and a word, never colour alone */
+  --success: #1c7b5a;           /* text and icon ink, 5.2:1 on white */
+  --success-soft: #e7fbf1;
+  --warning: #9d5a09;           /* 5.4:1 on white */
+  --warning-soft: #fff4e6;
+  --info: #2e69b2;              /* 5.6:1 on white */
+  --info-soft: #eaf6ff;
+  --destructive-soft: #ffefee;
+  --destructive-solid: #bd4045;  /* solid destructive badge or button, white text */
+
+  /* Controls */
+  --control-active: oklch(1 0 0);  /* selected tab or segment surface */
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale (shadcn formula) */
+  --radius-sm: calc(var(--radius) * 0.625); /* 10px: swatches, small tiles */
+  --radius-md: calc(var(--radius) * 0.875); /* 14px: text areas, table frames */
+  --radius-lg: calc(var(--radius) * 1.125); /* 18px: popovers, menus, tooltips */
+  --radius-xl: calc(var(--radius) * 1.5);   /* 24px: cards, panels, sheets */
+  --radius-pill: 9999px;                    /* buttons, inputs, tabs, segmented controls, badges, nav bar */
+
+  /* Glass (iOS-style frosted surfaces). Cards, nav, tabs and controls sit on --glass
+     and blur what is behind them. Text always uses the normal text tokens. */
+  --glass: rgb(255 255 255 / 70%);
+  --glass-strong: rgb(255 255 255 / 78%);
+  --glass-active: #ffffff;
+  --glass-border: rgb(0 0 0 / 8%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 85%);
+  --glass-shadow: 0 8px 24px -6px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 4%);
+  --glass-blur: 24px;
+  --glass-filter: blur(var(--glass-blur)) saturate(170%);
+  /* Soft colour glow behind the glass, so the frosting has something to blur.
+     It stays faint; the page still reads as black, white and grey. */
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 18%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);
+
+  /* Spacing (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);}
+.new-d{color-scheme:dark;
+  /* shadcn base (Neutral) */
+  --radius: 1rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: #c04448;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* DLS highlights: the only hues allowed in a dashboard. Validated for colour-blind separation (light surface #ffffff). */
+  --hl-1: #7985d1;  /* periwinkle: the one series or value to watch */
+  --hl-2: #975532;  /* clay */
+  --hl-3: #2a9cae;  /* glacier */
+  --hl-4: #557523;  /* pistachio */
+  --hl-5: #b770a8;  /* orchid */
+
+  /* Charts: shadcn chart slots mapped to the validated highlight order */
+  --chart-1: var(--hl-1);
+  --chart-2: var(--hl-2);
+  --chart-3: var(--hl-3);
+  --chart-4: var(--hl-4);
+  --chart-5: var(--hl-5);
+  /* Monochrome chart ramp: the default for every chart */
+  --chart-mono-1: #171717;
+  --chart-mono-2: #737373;
+  --chart-mono-3: #a1a1a1;
+  --chart-mono-4: #d4d4d4;
+  --chart-grid: #e5e5e5;
+
+  /* Status: always shown with an icon and a word, never colour alone */
+  --success: #1c7b5a;           /* text and icon ink, 5.2:1 on white */
+  --success-soft: #e7fbf1;
+  --warning: #9d5a09;           /* 5.4:1 on white */
+  --warning-soft: #fff4e6;
+  --info: #2e69b2;              /* 5.6:1 on white */
+  --info-soft: #eaf6ff;
+  --destructive-soft: #ffefee;
+  --destructive-solid: #bd4045;  /* solid destructive badge or button, white text */
+
+  /* Controls */
+  --control-active: oklch(1 0 0);  /* selected tab or segment surface */
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale (shadcn formula) */
+  --radius-sm: calc(var(--radius) * 0.625); /* 10px: swatches, small tiles */
+  --radius-md: calc(var(--radius) * 0.875); /* 14px: text areas, table frames */
+  --radius-lg: calc(var(--radius) * 1.125); /* 18px: popovers, menus, tooltips */
+  --radius-xl: calc(var(--radius) * 1.5);   /* 24px: cards, panels, sheets */
+  --radius-pill: 9999px;                    /* buttons, inputs, tabs, segmented controls, badges, nav bar */
+
+  /* Glass (iOS-style frosted surfaces). Cards, nav, tabs and controls sit on --glass
+     and blur what is behind them. Text always uses the normal text tokens. */
+  --glass: rgb(255 255 255 / 70%);
+  --glass-strong: rgb(255 255 255 / 78%);
+  --glass-active: #ffffff;
+  --glass-border: rgb(0 0 0 / 8%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 85%);
+  --glass-shadow: 0 8px 24px -6px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 4%);
+  --glass-blur: 24px;
+  --glass-filter: blur(var(--glass-blur)) saturate(170%);
+  /* Soft colour glow behind the glass, so the frosting has something to blur.
+     It stays faint; the page still reads as black, white and grey. */
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 18%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);
+
+  /* Spacing (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: #ff8a8f;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6d3fe0;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Highlights stepped for dark surfaces (validated on #0a0a0a and #171717) */
+  --hl-1: #00eef8;  /* cyan: the one series or value to watch */
+  --hl-2: #8ff742;  /* lime */
+  --hl-3: #ff58c5;  /* magenta */
+  --hl-4: #ff9246;  /* tangerine */
+  --hl-5: #af87ff;  /* electric violet */
+
+  --chart-mono-1: #e5e5e5;
+  --chart-mono-2: #a1a1a1;
+  --chart-mono-3: #737373;
+  --chart-mono-4: #404040;
+  --chart-grid: #262626;
+
+  --success: #00f5a0;
+  --success-soft: rgb(0 245 160 / 12%);
+  --warning: #ffd60a;
+  --warning-soft: rgb(255 214 10 / 12%);
+  --info: #5ac8fa;
+  --info-soft: rgb(90 200 250 / 12%);
+  --destructive-soft: rgb(255 138 143 / 12%);
+  --destructive-solid: #d42a3a;
+  --control-active: oklch(1 0 0 / 15%);
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+  --glass: rgb(255 255 255 / 6%);
+  --glass-strong: rgb(255 255 255 / 10%);
+  --glass-active: rgb(255 255 255 / 18%);
+  --glass-border: rgb(255 255 255 / 11%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 9%);
+  --glass-shadow: 0 12px 32px -8px rgb(0 0 0 / 55%);
+  --ambient: radial-gradient(40% 45% at 12% 8%, color-mix(in oklch, var(--hl-1) 14%, transparent), transparent 70%),
+             radial-gradient(35% 40% at 92% 30%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%),
+             radial-gradient(40% 40% at 30% 95%, color-mix(in oklch, var(--hl-3) 9%, transparent), transparent 70%);}
+[hidden]{display:none!important}
+.page4,.new-d.v4,.v4{  /* v4 tokens: cool-tinted greys, one faint glow, system font first */
+  --background:#0c0d11;--foreground:#f5f7fa;--card:#15171c;--card-foreground:#f5f7fa;--popover:#1b1d23;--popover-foreground:#f5f7fa;
+  --primary:#f5f7fa;--primary-foreground:#14161b;--secondary:#22252c;--secondary-foreground:#f5f7fa;--muted:#22252c;--muted-foreground:#a9acb4;
+  --accent:#2f333a;--accent-foreground:#f5f7fa;--border:rgb(255 255 255 / 8%);--input:rgb(255 255 255 / 10%);--ring:#a9acb4;
+  --fill:rgb(255 255 255 / 8%);--fill-strong:rgb(255 255 255 / 13%);
+  --chart-grid:rgb(255 255 255 / 7%);--chart-mono-4:#3a3e47;
+  --glass:rgb(255 255 255 / 7%);--glass-strong:rgb(255 255 255 / 11%);--glass-border:rgb(255 255 255 / 10%);
+  --ambient:radial-gradient(60% 45% at 12% 0%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%);
+  --ease:cubic-bezier(.32,.72,0,1);
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Geist",ui-sans-serif,system-ui,sans-serif;
+  /* Glow: a soft halo in the same colour under every fluorescent mark. Text never glows. */
+  --glow-1:color-mix(in oklch, var(--hl-1) 55%, transparent);--glow-2:color-mix(in oklch, var(--hl-2) 55%, transparent);
+  --glow-3:color-mix(in oklch, var(--hl-3) 55%, transparent);--glow-4:color-mix(in oklch, var(--hl-4) 55%, transparent);
+  --glow-5:color-mix(in oklch, var(--hl-5) 55%, transparent);
+  --glow-success:color-mix(in oklch, var(--success) 55%, transparent);--glow-warning:color-mix(in oklch, var(--warning) 55%, transparent);
+  --glow-info:color-mix(in oklch, var(--info) 55%, transparent);--glow-destructive:color-mix(in oklch, var(--destructive) 55%, transparent);
+  --glow-dot:0 0 8px 1px;--glow-fill:0 4px 14px -3px;--glow-swatch:0 8px 20px -8px;--glow-line:3px;--glow-icon:3px;
+}
+/* Dashboard DLS v1: component styles.
+   Load tokens.css first, then this file. Plain CSS, so it works in a single HTML page
+   or artifact. In a shadcn/ui project, use the shadcn components instead and match
+   the sizes in components.md. */
+
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--muted-foreground)}
+
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-xs);padding:24px;display:flex;flex-direction:column;gap:16px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-t{font-size:16px;font-weight:600;line-height:1.3}
+.card-d{font-size:14px;color:var(--muted-foreground)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:860px){.wide{grid-template-columns:minmax(0,1fr)}}
+
+.kpi{gap:10px}
+.kpi .lab{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted-foreground);font-weight:500}
+.kpi .val{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .ft{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted-foreground)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:var(--radius-md);font-size:12px;font-weight:500;white-space:nowrap;border:1px solid transparent;line-height:1}
+.badge svg.i{width:12px;height:12px}
+.b-default{background:var(--primary);color:var(--primary-foreground)}
+.b-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.b-outline{border-color:var(--border);color:var(--foreground)}
+.b-destructive{background:var(--destructive-solid);color:#fff}
+.b-success{background:var(--success-soft);color:var(--success)}
+.b-warning{background:var(--warning-soft);color:var(--warning)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-danger{background:var(--destructive-soft);color:var(--destructive)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-md);font:500 14px/1 var(--font-sans);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn:focus-visible,.inp:focus-visible,.tabs button:focus-visible,.seg button:focus-visible,.pill:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);border-color:var(--ring)}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 90%,var(--background))}
+.btn-outline{background:var(--background);border-color:var(--border);color:var(--foreground);box-shadow:var(--shadow-xs)}
+.btn-outline:hover,.btn-ghost:hover{background:var(--accent)}
+.btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.btn-ghost{background:transparent;color:var(--foreground)}
+.btn-icon{width:36px;padding:0}
+@media (pointer:coarse){.btn,.inp,.tabs button,.seg button{min-height:44px}.btn-icon{width:44px}}
+
+.inp{height:36px;border:1px solid var(--input);border-radius:var(--radius-md);background:transparent;color:var(--foreground);font:16px var(--font-sans);padding:0 12px;box-shadow:var(--shadow-xs)}
+@media (min-width:700px){.inp{font-size:14px}}
+.field{position:relative;display:flex;align-items:center}
+.field svg.i{position:absolute;left:10px;color:var(--muted-foreground);pointer-events:none}
+.field .inp{padding-left:32px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select.inp{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted-foreground) 50%),linear-gradient(135deg,var(--muted-foreground) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+
+.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-lg);background:var(--muted);max-width:100%;overflow-x:auto}
+.tabs button{flex:none;height:30px;padding:0 12px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--muted-foreground);font:500 14px var(--font-sans);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--control-active);color:var(--foreground);box-shadow:var(--shadow-sm)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-xs)}
+.seg button{height:34px;padding:0 12px;border:0;border-right:1px solid var(--border);background:var(--background);color:var(--muted-foreground);font:500 13px var(--font-sans);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--foreground)}
+
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{height:40px;padding:0 12px;text-align:left;font-weight:500;color:var(--muted-foreground);border-bottom:1px solid var(--border);white-space:nowrap}
+.tb td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr:hover{background:color-mix(in oklch,var(--muted) 55%,transparent)}
+.tb .r{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:28px;height:28px;border-radius:999px;background:var(--muted);color:var(--muted-foreground);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted-foreground)}
+
+.empty{border:1px dashed var(--border);border-radius:var(--radius-xl);padding:40px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.empty .ic{width:44px;height:44px;border-radius:var(--radius-lg);background:var(--muted);display:grid;place-items:center;color:var(--muted-foreground)}
+.empty .ic svg.i{width:20px;height:20px}
+.empty h4{font-size:16px;font-weight:600}
+.empty p{font-size:14px;color:var(--muted-foreground);max-width:40ch}
+
+/* charts */
+.chart{position:relative}
+.chart svg.plot{display:block;width:100%;height:240px;overflow:visible}
+.chart text{font:12px var(--font-sans);fill:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:8px 10px;font-size:12px;min-width:140px;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{display:block;font-weight:600;margin-bottom:4px}
+.tip div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.tip span.k{display:flex;align-items:center;gap:6px;color:var(--muted-foreground)}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted-foreground)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.parts{display:flex;flex-direction:column;gap:12px}
+.part .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.part .trk{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.part .fil{height:100%;border-radius:999px}
+
+/* masked */
+.mask{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--background);color:var(--foreground);font:500 12px var(--font-sans);cursor:pointer}
+@media (pointer:coarse){.pill{min-height:44px}}
+
+
+/* Dashboard DLS v2: iOS-style shapes and glass.
+   Pill shapes for every control, frosted glass for cards, bars, menus and tooltips.
+   Put .ambient on the page (or any large container) so the glass has a soft glow to blur. */
+.ambient{background:var(--ambient),var(--background)}
+:is(.new-l,.new-d,.v2,.v4) .card,.v4.card{background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-shadow),var(--glass-edge)}
+:is(.new-l,.new-d,.v2,.v4) .badge{border-radius:var(--radius-pill);height:24px;padding:0 10px}
+:is(.new-l,.new-d,.v2,.v4) .b-outline{background:var(--glass);border-color:var(--glass-border)}
+:is(.new-l,.new-d,.v2,.v4) .btn{border-radius:var(--radius-pill);height:38px;padding:0 18px;transition:background .15s,color .15s,transform .1s}
+:is(.new-l,.new-d,.v2,.v4) .btn:active{transform:scale(.97)}
+:is(.new-l,.new-d,.v2,.v4) .btn-outline,:is(.new-l,.new-d,.v2,.v4) .btn-secondary{background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);box-shadow:var(--glass-edge);color:var(--foreground)}
+:is(.new-l,.new-d,.v2,.v4) .btn-outline:hover,:is(.new-l,.new-d,.v2,.v4) .btn-secondary:hover,:is(.new-l,.new-d,.v2,.v4) .btn-ghost:hover{background:var(--glass-strong)}
+:is(.new-l,.new-d,.v2,.v4) .btn-icon{width:38px;padding:0}
+:is(.new-l,.new-d,.v2,.v4) .inp{border-radius:var(--radius-pill);height:38px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);box-shadow:var(--glass-edge)}
+:is(.new-l,.new-d,.v2,.v4)  textarea.inp{border-radius:var(--radius-lg);height:auto;padding:12px 16px}
+:is(.new-l,.new-d,.v2,.v4) .field .inp{padding-left:36px}
+:is(.new-l,.new-d,.v2,.v4) .field svg.i{left:14px;z-index:1}
+:is(.new-l,.new-d,.v2,.v4)  select.inp{padding-right:34px;background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%}
+:is(.new-l,.new-d,.v2,.v4) .tabs,:is(.new-l,.new-d,.v2,.v4) .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-edge);overflow:visible}
+:is(.new-l,.new-d,.v2,.v4) .tabs button,:is(.new-l,.new-d,.v2,.v4) .seg button{height:32px;padding:0 14px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted-foreground);font:500 13px var(--font-sans);transition:background .2s,color .2s}
+:is(.new-l,.new-d,.v2,.v4) .tabs button[aria-selected=true],:is(.new-l,.new-d,.v2,.v4) .seg button[aria-pressed=true]{background:var(--glass-active);color:var(--foreground);box-shadow:0 1px 3px rgb(0 0 0 / 12%)}
+:is(.new-l,.new-d,.v2,.v4) .tw{border-radius:var(--radius-lg);border-color:var(--glass-border)}
+:is(.new-l,.new-d,.v2,.v4) .tip{background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border-color:var(--glass-border);border-radius:var(--radius-lg)}
+:is(.new-l,.new-d,.v2,.v4) .empty{border-radius:var(--radius-xl)}
+:is(.new-l,.new-d,.v2,.v4) .empty .ic,:is(.new-l,.new-d,.v2,.v4) .av{border-radius:var(--radius-pill)}
+:is(.new-l,.new-d,.v2,.v4) .sw{border-radius:var(--radius-pill)}
+:is(.new-l,.new-d,.v2,.v4) .pill{background:var(--glass);border-color:var(--glass-border)}
+/* Floating glass nav bar */
+:is(.new-l,.new-d,.v2,.v4) .navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-edge);min-width:0}
+:is(.new-l,.new-d,.v2,.v4) .navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+:is(.new-l,.new-d,.v2,.v4) .navbar .sp{flex:1}
+@media (pointer:coarse){:is(.new-l,.new-d,.v2,.v4) .btn,:is(.new-l,.new-d,.v2,.v4) .inp,:is(.new-l,.new-d,.v2,.v4) .tabs button,:is(.new-l,.new-d,.v2,.v4) .seg button{min-height:44px}G.btn-icon{width:44px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:is(.new-l,.new-d,.v2,.v4) .card,.v4.card,:is(.new-l,.new-d,.v2,.v4) .inp,:is(.new-l,.new-d,.v2,.v4) .tabs,:is(.new-l,.new-d,.v2,.v4) .seg,:is(.new-l,.new-d,.v2,.v4) .navbar,:is(.new-l,.new-d,.v2,.v4) .btn-outline,:is(.new-l,.new-d,.v2,.v4) .btn-secondary{background:var(--card)}}
+
+/* v4: the 8 design-review changes. Scope: .v4 */
+.panel.v4{gap:28px}
+.v4{font-family:var(--font-sans)}
+.v4.ambient{background:var(--ambient),var(--background)}
+.v4 .grp{gap:12px}
+/* 1. Glass only on the floating layer: content is solid */
+.v4 .card,.v4.card{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--border);border-radius:22px;box-shadow:inset 0 1px 0 rgb(255 255 255 / 4%)}
+.v4 .btn-outline,.v4 .btn-secondary{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.v4 .btn-outline:hover,.v4 .btn-secondary:hover,.v4 .btn-ghost:hover{background:var(--fill-strong)}
+.v4 .btn{transition:background .2s var(--ease),transform .2s var(--ease)}
+.v4 .btn:active,.v4 .btn.pressed{transform:scale(.97)}
+.v4 .inp{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.v4 .inp:focus-visible,.v4 button:focus-visible{outline:2px solid rgb(255 255 255 / 60%);outline-offset:2px}
+.v4 .seg{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
+.v4 .navbar .tabs{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+/* 7. One sliding motion: equal segments, a thumb that moves by transform only */
+.v4 .seg,.v4 .tabs,.v4 .tabbar{position:relative;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
+.v4 .seg,.v4 .tabs{display:inline-grid}
+.v4 .navbar .tabs button{height:34px}
+.v4 .seg button,.v4 .tabs button,.v4 .tabbar button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;color:var(--muted-foreground);transition:color .25s var(--ease)}
+.v4 .seg button[aria-pressed=true],.v4 .tabs button[aria-selected=true],.v4 .tabbar button[aria-current=page]{color:var(--foreground)}
+.v4 .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:var(--radius-pill);background:var(--fill-strong);box-shadow:0 1px 2px rgb(0 0 0 / 30%);transform:translateX(calc(var(--i) * 100%));transition:transform .34s var(--ease)}
+.v4 .navbar .tabs .thumb{top:0;bottom:0;left:0;width:calc(100% / var(--n))}
+/* 2. Neon for data only: badges are grey pills, colour sits in the icon */
+.v4 .badge.b-success,.v4 .badge.b-warning,.v4 .badge.b-danger,.v4 .badge.b-info{background:var(--fill);color:var(--foreground)}
+.v4 .b-success svg.i{color:var(--success)}.v4 .b-warning svg.i{color:var(--warning)}.v4 .b-danger svg.i{color:var(--destructive)}.v4 .b-info svg.i{color:var(--info)}
+.v4 .legend button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 10px;border-radius:var(--radius-pill);min-height:32px;color:var(--muted-foreground);transition:background .2s var(--ease),color .2s var(--ease)}
+.v4 .legend button[aria-pressed=true]{background:var(--fill);color:var(--foreground)}
+.v4 .legend button:focus-visible{outline:2px solid rgb(255 255 255 / 60%);outline-offset:2px}
+.v4 .legend{gap:4px}
+.v4 path.s{transition:opacity .24s var(--ease),stroke-width .24s var(--ease),filter .24s var(--ease)}
+.v4 svg.dim path.s:not(.on){opacity:.32}
+.v4 svg.dim path.s.on{stroke-width:2.5}
+/* 4. Stronger type scale */
+.v4 .ph h3{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.v4 .card-t{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.v4 .card-d{font-size:13px}
+.v4 .sw5 b{font-size:13px;font-weight:600}
+.v4 .sw5 i{height:44px;border-radius:12px}
+/* 5. Simpler stat tiles: trend as text beside the number */
+.v4 .kpi{gap:4px}
+.v4 .kpi .lab{font-size:13px}
+.v4 .kpi .val{font-size:34px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
+.trend{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.trend svg.i{width:14px;height:14px}
+.trend span{color:var(--muted-foreground);font-weight:400;margin-left:2px}
+.v4 .k2 .card{container-type:inline-size}
+.trend{flex-wrap:wrap}.trend b{font-weight:600;white-space:nowrap}
+@container (max-width:200px){.trend span{flex-basis:100%;margin-left:0}}
+@container (max-width:350px){.v4 .sws{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
+.trend.good{color:var(--success)}.trend.bad{color:var(--destructive)}
+/* 8. Phone: tab bar at the bottom */
+.tabbar,.v4 .tabbar{display:none}
+@container (max-width:430px){
+  .panel.v4{padding-bottom:84px}/*tabbar-pad*/
+  .v4 .navbar .tabs{display:none}
+  .v4 .navbar .brand{display:block}
+  .v4 .sws{gap:6px}.v4 .sw5 b{font-size:11px}.v4 .sw5 code{font-size:10px}
+  .v4 .tabbar{display:grid;position:sticky;bottom:14px;z-index:3;margin:0 6px;padding:6px;border-radius:var(--radius-pill);background:rgb(30 32 38 / 72%);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:0 10px 30px -8px rgb(0 0 0 / 60%),var(--glass-edge)}
+  .v4 .tabbar button{border:0;font:500 11px var(--font-sans);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;min-height:48px;border-radius:var(--radius-pill);cursor:pointer}
+  .v4 .tabbar svg.i{width:20px;height:20px}
+  .v4 .tabbar .thumb{top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / var(--n))}
+}
+@media (pointer:coarse){.v4 .legend button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.v4 .thumb{transition:none}.v4 .btn{transition:background .2s}.v4 .btn:active,.v4 .legend button:active,.v4 .tabbar button:active svg.i,.v4 .btn.pressed,.v4 .legend button.pressed,.v4 .tabbar button.pressed svg.i,.v4 .replay.pressed{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.v4 .navbar,.v4 .tabbar{background:var(--popover)}}
+/* 9. Glow under every fluorescent mark. Shapes only: text never glows, so contrast is unchanged. */
+.v4 .sw5 i{box-shadow:var(--glow-swatch) var(--g)}
+.v4 .sw{box-shadow:var(--glow-dot) var(--g)}
+.v4 .part .trk{overflow:visible}.v4 .fil{border-radius:999px;box-shadow:var(--glow-fill) var(--g)}
+.v4 svg path.s.on,.v4 svg path.hlbar{filter:drop-shadow(0 0 var(--glow-line) var(--g)) drop-shadow(0 4px 8px var(--g))}
+.v4 svg.dim path.s:not(.on){filter:none}
+.v4 .trend svg.i,.v4 .badge svg.i{filter:drop-shadow(0 0 var(--glow-icon) color-mix(in oklch, currentColor 60%, transparent))}
+.v4 .tabbar,.v4 .navbar{--g:transparent}
+@media (prefers-reduced-transparency:reduce){
+  .v4 .sw5 i,.v4 .sw,.v4 .fil{box-shadow:none}
+  .v4 svg path.s.on,.v4 svg path.hlbar,.v4 .trend svg.i,.v4 .badge svg.i{filter:none}
+}
+@media (forced-colors:active),print{
+  .v4 .sw5 i,.v4 .sw,.v4 .fil{box-shadow:none}
+  .v4 svg path,.v4 svg.i{filter:none}
+}
+
+/* 10. Micro animations (Impeccable animate, Operate mode). Thesis: the data arrives once and the glow blooms last;
+   everything else is quick feedback. Transform, opacity and filter only. Default state is fully visible. */
+.v4 .legend button{transition:background .2s var(--ease),color .2s var(--ease),transform .12s var(--ease)}
+.v4 .legend button:active,.v4 .legend button.pressed{transform:scale(.96)}
+.v4 .tabbar button svg.i{transition:transform .12s var(--ease)}
+.v4 .tabbar button:active svg.i,.v4 .tabbar button.pressed svg.i{transform:scale(.88)}
+
+@keyframes v4-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes v4-fade{from{opacity:0}}
+@keyframes v4-bloom{from{filter:none}}
+@keyframes v4-grow-y{from{transform:scaleY(0)}}
+@keyframes v4-grow-x{from{transform:scaleX(0)}}
+/* Entrances run only while the panel has .motion: added by script when the device allows motion,
+   or for one run when Replay is pressed. Each card plays when it scrolls into view. */
+.v4.motion .card:not(.in) path.s.on{stroke-dasharray:1;stroke-dashoffset:1}
+.v4.motion .card:not(.in) path.s:not(.on),.v4.motion .card:not(.in) path.bar,.v4.motion .card:not(.in) text.lbl{opacity:0}
+.v4.motion .card:not(.in) .fil{transform:scaleX(0)}
+.v4.motion svg.enter path.s.on{stroke-dasharray:1;animation:v4-draw .8s cubic-bezier(.16,1,.3,1) both,v4-bloom .5s ease-out .6s both}
+.v4.motion svg.enter path.s:not(.on){animation:v4-fade .4s ease-out .25s both}
+.v4.motion path.bar{transform-box:fill-box;transform-origin:50% 100%}
+.v4.motion svg.enter path.bar{animation:v4-grow-y .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 20ms)}
+.v4.motion svg.enter path.hlbar{animation:v4-grow-y .6s cubic-bezier(.16,1,.3,1) .22s both,v4-bloom .45s ease-out .7s both}
+.v4.motion svg.enter text.lbl{animation:v4-fade .3s ease-out .65s both}
+.v4.motion .fil{transform-origin:0 50%}
+.v4.motion .card.in .fil{animation:v4-grow-x .6s cubic-bezier(.16,1,.3,1) both,v4-bloom .4s ease-out both;animation-delay:calc(var(--i) * 40ms),calc(var(--i) * 40ms + .45s)}
+.v4 .replay{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--radius-pill);border:1px solid var(--glass-border);background:var(--fill);color:var(--fg);font:500 13px var(--font-sans);cursor:pointer;transition:background .2s var(--ease),transform .12s var(--ease)}
+.v4 .replay:hover{background:var(--fill-strong)}
+.v4 .replay:active,.v4 .replay.pressed{transform:scale(.96)}
+.v4 .replay svg.i{width:16px;height:16px}
+.v4 .mnote{margin:-6px 0 14px;font-size:12px;color:var(--muted-fg)}
+.v4 .mnote[hidden]{display:none}
+.v4 .ph .acts{display:flex;align-items:center;gap:8px}
+
+@media (prefers-reduced-motion:reduce){.v4 .btn:active,.v4 .legend button:active,.v4 .tabbar button:active svg.i,.v4 .replay:active,.v4 .btn.pressed,.v4 .legend button.pressed,.v4 .tabbar button.pressed svg.i,.v4 .replay.pressed{transform:none}}
+
+/* 11. Icon taps (SF Symbols style): each icon moves the way its meaning suggests, once per tap.
+   Bell wiggles, refresh and settings spin, done draws its tick, favourite/like/save pop and fill
+   with their highlight colour and glow, arrows nudge their way, everything else does a soft bounce. */
+.v4 .ibtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.v4 .ib{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:10px 4px;border:1px solid var(--border);border-radius:18px;background:var(--fill);color:var(--fg);font:500 12px var(--font-sans);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s var(--ease),transform .12s var(--ease)}
+.v4 .ib:hover{background:var(--fill-strong)}
+.v4 .ib:active,.v4 .ib.pressed{transform:scale(.96)}
+.v4 .ib svg.i{width:22px;height:22px;transition:fill .2s var(--ease),color .2s var(--ease),filter .25s var(--ease)}
+.v4 .ib span{color:var(--muted-fg)}
+.v4 .ib[aria-pressed=true] svg.i{color:var(--c);fill:var(--c);filter:drop-shadow(0 0 3px var(--g)) drop-shadow(0 3px 6px var(--g))}
+.v4 svg.i{transform-origin:50% 50%}
+@keyframes ic-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@keyframes ic-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ic-pop{0%{transform:scale(1)}40%{transform:scale(1.32)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes ic-nudge-right{0%,100%{transform:translateX(0)}45%{transform:translateX(4px)}}
+@keyframes ic-nudge-down{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+@keyframes ic-bounce{0%,100%{transform:scale(1)}40%{transform:scale(.84)}75%{transform:scale(1.08)}}
+@keyframes ic-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.v4.motion svg.i.ic-wiggle{transform-origin:50% 12%;animation:ic-wiggle .42s ease-in-out}
+.v4.motion svg.i.ic-spin{animation:ic-spin .5s cubic-bezier(.16,1,.3,1)}
+.v4.motion svg.i.ic-pop{animation:ic-pop .32s cubic-bezier(.16,1,.3,1)}
+.v4.motion svg.i.ic-nudge-right{animation:ic-nudge-right .28s ease-out}
+.v4.motion svg.i.ic-nudge-down{animation:ic-nudge-down .28s ease-out}
+.v4.motion svg.i.ic-bounce{animation:ic-bounce .28s cubic-bezier(.16,1,.3,1)}
+.v4.motion svg.i.ic-tick .tk{stroke-dasharray:1;animation:ic-tick .26s ease-out .04s both}
+@media (prefers-reduced-motion:reduce){.v4 .ib:active,.v4 .ib.pressed{transform:none}}
+@media (forced-colors:active),print{.v4 .ib[aria-pressed=true] svg.i{filter:none}}
+@media (prefers-reduced-transparency:reduce){.v4 .ib[aria-pressed=true] svg.i{filter:none}}
+
+.v4 .ib[data-ic=tick][aria-pressed=true] svg.i{fill:none}
+.v4 .ib[aria-pressed=true] span{color:var(--fg)}
+
+/* 12. Liquid glass highlights.
+   Every coloured shape and every selected state is a piece of glass: a tinted body that
+   fades toward the bottom, a bright top rim, a sheen across the upper half, and the glow
+   stays underneath. Text never sits on tinted glass except the red badge, kept near-opaque. */
+.v4{--rim:inset 0 1px 0 rgb(255 255 255 / 55%);--edge:inset 0 0 0 1px rgb(255 255 255 / 14%);--sheen:linear-gradient(180deg,rgb(255 255 255 / 26%) 0%,rgb(255 255 255 / 6%) 44%,transparent 50%)}
+.v4 .sw5 i{position:relative;overflow:hidden;
+  background:var(--sheen),linear-gradient(180deg,var(--c),color-mix(in oklch,var(--c) 86%,transparent));
+  box-shadow:var(--rim),inset 0 0 0 1px color-mix(in oklch,var(--c) 40%,rgb(255 255 255 / 40%)),inset 0 -8px 12px -10px rgb(0 0 0 / 22%),var(--glow-swatch) var(--g);
+  -webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8)}
+.v4 .part .trk{background:rgb(255 255 255 / 6%);box-shadow:inset 0 1px 2px rgb(0 0 0 / 45%),inset 0 -1px 0 rgb(255 255 255 / 6%)}
+.v4 .fil{background:linear-gradient(180deg,rgb(255 255 255 / 45%) 0%,rgb(255 255 255 / 10%) 45%,transparent 55%),linear-gradient(180deg,var(--c),color-mix(in oklch,var(--c) 88%,transparent));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 60%),inset 0 0 0 1px color-mix(in oklch,var(--c) 50%,rgb(255 255 255 / 35%)),var(--glow-fill) var(--g)}
+.v4 svg path.hlbar.hlsheen{filter:none}
+/* Clear glass for selected states: the sliding thumbs, the picked legend name, the white button and badge */
+.v4 .thumb{background:linear-gradient(180deg,rgb(255 255 255 / 22%),rgb(255 255 255 / 9%));
+  box-shadow:var(--rim),var(--edge),0 4px 14px -4px rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8)}
+.v4 .legend button[aria-pressed=true]{background:linear-gradient(180deg,rgb(255 255 255 / 16%),rgb(255 255 255 / 6%));box-shadow:var(--rim),var(--edge)}
+.v4 .btn-default{background:linear-gradient(180deg,#fff 0%,rgb(235 238 244) 55%,rgb(214 218 226) 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(0 0 0 / 12%),0 6px 16px -6px rgb(255 255 255 / 30%)}
+.v4 .badge.b-default{background:linear-gradient(180deg,#fff,rgb(222 226 234));box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(0 0 0 / 10%)}
+.v4 .badge.b-destructive{background:linear-gradient(180deg,rgb(255 255 255 / 10%),transparent 50%),linear-gradient(180deg,var(--destructive-solid),color-mix(in oklch,var(--destructive-solid) 85%,black 15%));
+  box-shadow:var(--rim),inset 0 0 0 1px rgb(255 255 255 / 18%),0 4px 12px -4px color-mix(in oklch,var(--destructive-solid) 60%,transparent)}
+/* The grey pills pick up the same rim so the whole set reads as one material */
+.v4 .badge.b-success,.v4 .badge.b-warning,.v4 .badge.b-danger,.v4 .badge.b-info,.v4 .btn-outline,.v4 .btn-secondary,.v4 .replay,.v4 .seg{box-shadow:inset 0 1px 0 rgb(255 255 255 / 12%),inset 0 0 0 1px rgb(255 255 255 / 5%)}
+/* Icon tiles: a tapped toggle turns into tinted glass in its own colour */
+.v4 .ib{box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%)}
+.v4 .ib[aria-pressed=true]{background:var(--sheen),linear-gradient(180deg,color-mix(in oklch,var(--c) 26%,transparent),color-mix(in oklch,var(--c) 10%,transparent));
+  border-color:color-mix(in oklch,var(--c) 45%,transparent);box-shadow:var(--rim),0 6px 18px -8px var(--g)}
+@media (prefers-reduced-transparency:reduce){
+  .v4 .sw5 i,.v4 .fil{background:var(--c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .v4 .thumb{background:var(--fill-strong);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .v4 .ib[aria-pressed=true]{background:var(--fill-strong)}
+}
+@media (forced-colors:active),print{.v4 .sw5 i,.v4 .fil{background:var(--c)}}
+
+/* 13. Glass cards. Cards become frosted glass over a
+   softly coloured backdrop, so the blur has something to show. Text sits on a dark, mostly opaque
+   base, so contrast stays the same as the solid cards. */
+.panel.v4.ambient{background:
+  radial-gradient(45% 20% at 90% 8%,color-mix(in oklch,var(--hl-1) 22%,transparent),transparent 70%),
+  radial-gradient(50% 18% at 4% 34%,color-mix(in oklch,var(--hl-3) 20%,transparent),transparent 70%),
+  radial-gradient(48% 16% at 94% 58%,color-mix(in oklch,var(--hl-5) 22%,transparent),transparent 70%),
+  radial-gradient(50% 16% at 8% 84%,color-mix(in oklch,var(--hl-2) 14%,transparent),transparent 70%),
+  var(--ambient),var(--background)}
+.v4 .card,.v4.card{
+  background:linear-gradient(160deg,rgb(255 255 255 / 9%) 0%,rgb(255 255 255 / 4%) 40%,rgb(255 255 255 / 3%) 100%),rgb(16 18 23 / 44%);
+  -webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);
+  border:1px solid rgb(255 255 255 / 10%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 22%),inset 0 0 0 1px rgb(255 255 255 / 3%),0 18px 40px -20px rgb(0 0 0 / 70%)}
+@media (prefers-reduced-transparency:reduce){
+  .v4 .card,.v4.card{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .panel.v4.ambient{background:var(--ambient),var(--background)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.v4 .card{background:var(--card)}}
+@media (forced-colors:active),print{.v4 .card{background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 var(--font-sans);overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+code,.mono{font-family:var(--font-mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.hero{padding-top:40px;padding-bottom:24px}
+.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.lead{margin-top:12px;max-width:68ch;font-size:16px;color:var(--muted-foreground)}
+.sec{padding:24px 0 8px}
+.sec>h2{font-size:20px;font-weight:600;line-height:28px}
+.sec>p{color:var(--muted-foreground);margin-top:2px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{font-family:var(--font-sans);container-type:inline-size;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--background);color:var(--foreground);padding:clamp(14px,2vw,20px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ph h3{font-size:16px;font-weight:600}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted-foreground)}
+.tag.new{color:var(--foreground)}
+.sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw5 i{display:block;height:40px;border-radius:var(--radius-sm)}
+.sw5 b{display:block;font-size:12px;font-weight:500;margin-top:6px}
+.sw5 code{display:block;font-size:11px;color:var(--muted-foreground)}
+.k2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k2 .card{padding:16px;gap:8px}
+.k2 .val{font-size:26px}
+.chart svg{display:block;width:100%;height:180px;overflow:visible}
+.chart text{font:11px var(--font-sans);fill:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.chart .lbl{fill:var(--foreground);font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:500;color:var(--muted-foreground);padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px}
+.tbl .chip i{width:16px;height:16px;border-radius:4px;border:1px solid rgb(127 127 127/.25);display:inline-block}
+.tw2{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:16px}
+.checks{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.review{margin:32px 0 56px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);padding:24px;display:flex;flex-direction:column;gap:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;width:100%;font:inherit}
+.msg{font-family:var(--font-mono);font-size:13px;background:var(--muted);border-radius:var(--radius-md);padding:12px;white-space:pre-wrap;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--muted-foreground)}
+.panel.ambient{background:var(--ambient),var(--background)}
+.navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);min-width:0}
+.navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.navbar .sp{flex:1}
+.navbar .tabs{min-width:0}
+@container (max-width:430px){.navbar .brand{display:none}}
+.grp{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel .card-t{font-size:14px}.panel .card-d{font-size:13px}
+.chg{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:84ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl .field{flex:1 1 160px}
+.cols.one{grid-template-columns:minmax(0,1fr);max-width:760px}
+.h3{font-size:16px;font-weight:600;margin-top:24px}
+.from{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+</style>
+</head>
+<body class="page4 ambient">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20M14.12 14.12a3 3 0 1 1-4.24-4.24"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol></svg>
+<header class="wrap hero">
+  <p class="tag" style="display:inline-block;margin-bottom:12px">Version 2 · 18 December 2026</p>
+  <h1>Dashboard design language</h1>
+  <p class="lead">Every dashboard starts from this page. It is dark only: black, white and grey, with five fluorescent colours that appear only where they mean something, each with a soft glow underneath. Controls are iOS 27 style pills, cards and highlights are liquid glass over a soft colour wash, and small animations show data arriving and icons responding to taps.</p>
+</header>
+
+<main class="wrap">
+  <section class="sec" aria-labelledby="h-live">
+    <h2 id="h-live">Live sample</h2>
+    <p>A working dashboard built only from the DLS. Try the tabs, the date range, the chart legend and the icons. Replay animations plays every animation once, even when your device is set to reduce motion.</p>
+    <div class="cols one">
+      <div class="panel new-d v4 ambient" data-panel="after" data-mode="dark"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-col">
+    <h2 id="h-col">Colour</h2>
+    <p>Use highlights in this order, starting with cyan. Never cycle them and never use them for decoration. Each one has a glow token for the halo under it.</p>
+    <div class="tw2"><table class="tbl" id="hls"></table></div>
+    <h3 class="h3">Greys and surfaces</h3>
+    <div class="tw2"><table class="tbl" id="greys"></table></div>
+    <h3 class="h3">Status</h3>
+    <div class="tw2"><table class="tbl" id="stat"></table></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-rules">
+    <h2 id="h-rules">Rules</h2>
+    <p>Follow these on every dashboard. If something you need is missing, add it to the DLS first so the next dashboard gets it too.</p>
+    <ol class="chg">
+      <li><b>Monochrome first.</b> Backgrounds, cards, borders, text, buttons, badges and default chart marks are black, white and grey. Colour comes only from the five highlights and the status colours.</li>
+      <li><b>Neon for data only.</b> In a line chart one series leads in full colour and the others fade back; picking a name in the legend brings that series forward. Bar charts start grey and the one bar that matters gets cyan. A badge's colour sits in its icon, not its fill.</li>
+      <li><b>A glow under every highlight colour.</b> Each fluorescent colour has a glow token, a soft halo in the same colour, under swatches, the highlighted bar, the leading chart line, legend dots, progress bars and status icons. Text never glows.</li>
+      <li><b>Liquid glass.</b> Cards are frosted glass over a soft wash of the highlight colours. Coloured shapes and selected pills are tinted glass with a bright top edge and a soft shine. The nav bar and the phone tab bar are clear glass. On a device set to reduce transparency, everything turns solid.</li>
+      <li><b>Pills everywhere.</b> Buttons, tabs, the date range, inputs and badges are pill shaped, iOS 27 style. Cards and tiles use large rounded corners.</li>
+      <li><b>One sliding motion.</b> The highlight in the tabs, the date range and the tab bar slides to the new choice and settles without a bounce.</li>
+      <li><b>Small animations.</b> When a chart scrolls into view, the leading line draws itself in, the other lines fade in, bars rise from the baseline, progress bars fill, and the glow lights up last. Buttons shrink slightly while pressed, on touch screens too.</li>
+      <li><b>Icon taps.</b> Each icon moves once when tapped, in a way that matches what it does: the bell wiggles, refresh and settings spin, done draws its tick, favourite, like and save pop and fill with their colour, arrows nudge their way, and the rest give a soft bounce.</li>
+      <li><b>Type.</b> Apple's system font on Apple devices and Geist elsewhere. Page titles 24px bold, stat numbers 34px, card titles 15px, secondary text 13px in grey.</li>
+      <li><b>Spacing.</b> Items inside a group sit 12px apart and groups sit 28px apart. The page is at most 1240px wide.</li>
+      <li><b>Stat tiles.</b> The trend sits under the number as coloured text with an arrow and what it compares against.</li>
+      <li><b>Phones.</b> On a narrow screen the sections move from the top bar to a floating glass tab bar at the bottom. Touch targets are at least 44px tall.</li>
+      <li><b>Status is never colour alone.</b> Every status has an icon and a word.</li>
+      <li><b>Money is hidden by default.</b> Amounts, balances and totals are masked, with a Show button that hides them again after 60 seconds and when the tab loses focus.</li>
+      <li><b>Plain English.</b> Every sentence on the page is plain, complete English.</li>
+    </ol>
+    <h3 class="h3">Still to decide</h3>
+    <ul class="checks">
+      <li>Glow on every chart line, or only the leading one. For now only the leading line glows.</li>
+      <li>Whether to keep the handling for devices set to reduce motion. For now it stays: animations are off on those devices until Replay animations is pressed.</li>
+    </ul>
+    <h3 class="h3">What I checked</h3>
+    <ul class="checks"><li>Colour blindness: the closest pair of highlight colours is 18.6 apart for the most common type, well above the target of 8.</li>
+<li>Text contrast: main text is above 16 to 1 and grey text above 4.5 to 1 everywhere, including on glass cards over the brightest part of the colour wash. The white text on the red badge stays above 4.5 to 1.</li>
+<li>Status: every state has its own colour, icon and word, so colour is never the only signal.</li>
+<li>Screen sizes: no overflow, clipped text, off-screen parts, small touch targets or overlaps at 360, 390, 430, 768, 1024, 1280 and 1440 pixels wide.</li>
+<li>iPhone taps: every icon animates on tap, and Replay animations plays the charts and icons in turn. On a device set to reduce motion nothing moves until Replay is pressed.</li>
+<li>Fallbacks: with reduce transparency, high contrast or print, glass and glows turn solid and flat.</li>
+</ul>
+  </section>
+
+  <section class="sec" aria-labelledby="h-use" style="padding-bottom:56px">
+    <h2 id="h-use">Using it</h2>
+    <p>The DLS folder has everything a new dashboard needs. Start from the starter page, or paste the two CSS files into a single-file page in this order.</p>
+    <ul class="checks">
+      <li><code>tokens.css</code>: every colour, glow, font and motion value.</li>
+      <li><code>components.css</code>: cards, stat tiles, pills, tabs, charts, glass and animations.</li>
+      <li><code>starter.html</code>: the sample dashboard above as one page, ready to copy and change.</li>
+      <li><code>master-dashboard-dls.md</code> and <code>components.md</code>: the full written spec.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+{
+const DATA={"new":{"dark":{"hl-1":"#00eef8","hl-2":"#8ff742","hl-3":"#ff58c5","hl-4":"#ff9246","hl-5":"#af87ff"}},"rows":[["background","oklch(0.145 0 0)","#0c0d11"],["foreground","oklch(0.985 0 0)","#f5f7fa"],["card","oklch(0.205 0 0)","#15171c"],["muted","oklch(0.269 0 0)","#22252c"],["secondary","oklch(0.269 0 0)","#22252c"],["muted-foreground","oklch(0.708 0 0)","#a9acb4"],["border","oklch(1 0 0 / 10%)","rgb(255 255 255 / 8%)"],["primary","oklch(0.922 0 0)","#f5f7fa"],["chart-mono-4","#404040","#3a3e47"],["glass","rgb(255 255 255 / 6%)","rgb(255 255 255 / 7%)"],["fill","none","rgb(255 255 255 / 8%)"]],"hls":[["hl-1","#00eef8","The one series or value to watch."],["hl-2","#8ff742","Second category."],["hl-3","#ff58c5","Third category."],["hl-4","#ff9246","Fourth category."],["hl-5","#af87ff","Fifth category. Fold the rest into Other."]],"greys":[["background","#0c0d11","Page background."],["card","#15171c","Solid card, used where glass is turned off."],["fill","rgb(255 255 255 / 8%)","Grey pills: inputs, secondary buttons, badges."],["fill-strong","rgb(255 255 255 / 13%)","Hover and pressed grey pills."],["foreground","#f5f7fa","Main text."],["muted-foreground","#a9acb4","Labels, descriptions, axis text."],["border","rgb(255 255 255 / 8%)","Hairline borders."],["chart-mono-4","#3a3e47","Background bars that are not the focus."],["chart-grid","rgb(255 255 255 / 7%)","Chart grid lines."]],"stat":[["success","#00f5a0","Good status and good trends, with an icon and a word."],["warning","#ffd60a","Needs attention."],["info","#5ac8fa","Neutral news and links."],["destructive","#ff8a8f","Errors and bad trends."],["destructive-solid","#d42a3a","Solid red badge or button, white text."]]};
+const $=(s,r=document)=>r.querySelector(s);
+const names=['Cyan','Lime','Magenta','Tangerine','Violet'];
+const chans=['Search','Direct','Social','Email','Other'];
+
+const SV=(b,x='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${x}>${b}</svg>`, U=id=>`<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const ICONS=[
+ ['Alerts','wiggle',U('bell')],
+ ['Refresh','spin',SV('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>')],
+ ['Settings','spin',U('gear')],
+ ['Done','tick',SV('<circle cx="12" cy="12" r="10"/><path class="tk" pathLength="1" d="m8 12.5 2.8 2.8L16.5 9.5"/>'),2],
+ ['Favourite','pop',SV('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),4],
+ ['Like','pop',SV('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),3],
+ ['Save','pop',SV('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'),5],
+ ['Next','nudge-right',SV('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>')],
+ ['Download','nudge-down',U('down')],
+ ['Search','bounce',U('search')],
+ ['People','bounce',U('users')]];
+function panelHTML(kind,mode){
+  const v4=kind==='after',nm=names,hex=DATA.new[mode];
+  const kpi=(lab,ic,val,trend)=>v4
+    ?`<div class="card kpi"><div class="lab">${lab}<svg class="i"><use href="#i-${ic}"/></svg></div><div class="val">${val}</div><div class="trend ${trend[2]}"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><b>${trend[0]}</b><span>${trend[1]}</span></div></div>`
+    :`<div class="card kpi"><div class="lab">${lab}<svg class="i"><use href="#i-${ic}"/></svg></div><div class="val">${val}</div><div class="ft"><span class="badge ${trend[2]==='good'?'b-success':'b-danger'}"><svg class="i"><use href="#i-up"/></svg>${trend[0]}</span></div></div>`;
+  const legend=v4
+    ?`<div class="legend" role="group" aria-label="Pick a series to highlight">${chans.map((n,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===0}"><i class="sw" style="background:var(--hl-${i+1});--g:var(--glow-${i+1})"></i>${n}</button>`).join('')}</div>`
+    :`<div class="legend">${chans.map((n,i)=>`<span><i class="sw" style="background:var(--hl-${i+1});--g:var(--glow-${i+1})"></i>${n}</span>`).join('')}</div>`;
+  return `<div class="navbar"><span class="brand">Dashboard</span><div class="tabs" role="tablist" aria-label="Sections"><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Reports</button><button role="tab" aria-selected="false">Settings</button></div><span class="sp"></span><button class="btn btn-ghost btn-icon" aria-label="Notifications" data-ic="wiggle"><svg class="i"><use href="#i-bell"/></svg></button></div>
+  <div class="grp">
+  <div class="ph"><h3>Overview</h3>${v4?`<div class="acts"><button type="button" class="replay"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay animations</button></div>`:`<span class="tag">Before</span>`}</div>${v4?`<p class="mnote" hidden>Your device is set to reduce motion, so the animations stay off. Tap Replay animations to see them once.</p>`:''}
+  <div class="sws">${nm.map((n,i)=>`<div class="sw5"><i style="${v4?'':`background:var(--hl-${i+1});`}--c:var(--hl-${i+1});--g:var(--glow-${i+1})"></i><b>${n}</b><code>${hex['hl-'+(i+1)]}</code></div>`).join('')}</div>
+  </div>
+  <div class="grp">
+  <div class="ctl"><label class="field"><svg class="i"><use href="#i-search"/></svg><input class="inp" type="search" placeholder="Search" aria-label="Search"></label><div class="seg" role="group" aria-label="Date range"><button aria-pressed="false">7 days</button><button aria-pressed="true">30 days</button><button aria-pressed="false">90 days</button></div></div>
+  <div class="ctl"><button class="btn btn-default">Add report</button><button class="btn btn-outline" data-ic="nudge-down"><svg class="i"><use href="#i-down"/></svg>Export</button><button class="btn btn-ghost">Cancel</button></div>
+  </div>
+  <div class="grp">
+  <div class="k2">${kpi('Active users','users','12,480',['8.2%','vs last month','good'])}${kpi('Error rate','activity','1.4%',['0.3 points','vs last month','bad'])}</div>
+  <div class="badges"><span class="badge b-success"><svg class="i"><use href="#i-check"/></svg>Paid</span><span class="badge b-warning"><svg class="i"><use href="#i-alert"/></svg>Pending</span><span class="badge b-danger"><svg class="i"><use href="#i-x"/></svg>Failed</span><span class="badge b-info"><svg class="i"><use href="#i-info"/></svg>New</span><span class="badge b-destructive">Destructive</span><span class="badge b-default">Default</span></div>
+  </div>
+  ${v4?`<div class="grp"><div class="card icard" data-demo style="padding:16px;gap:12px"><div><h4 class="card-t">Icon taps</h4><p class="card-d">Tap an icon. Each one moves in a way that matches what it does.</p></div><div class="ibtns">${ICONS.map(([lab,an,svg,c])=>`<button type="button" class="ib" data-ic="${an}"${c?` aria-pressed="false" style="--c:var(--hl-${c});--g:var(--glow-${c})"`:''}>${svg}<span>${lab}</span></button>`).join('')}</div></div></div>`:''}
+  <div class="grp">
+  <div class="card" style="padding:16px;gap:10px"><div><h4 class="card-t">Sessions by channel</h4><p class="card-d">${v4?'Search leads. Pick another name to bring it forward.':'All five colours, in order.'}</p></div>
+    <div class="chart" data-chart="lines"><svg role="img" aria-label="Line chart of sessions for five channels over twelve weeks"></svg></div>
+    ${legend}</div>
+  <div class="card" style="padding:16px;gap:10px"><div><h4 class="card-t">Monthly sessions</h4><p class="card-d">Greys for the past, highlight 1 for this month.</p></div>
+    <div class="chart" data-chart="bars"><svg role="img" aria-label="Bar chart of monthly sessions with this month highlighted"></svg></div></div>
+  <div class="card" style="padding:16px;gap:10px"><h4 class="card-t">Traffic by source</h4>
+    <div class="parts">${[['Search',38],['Direct',24],['Social',17],['Email',12],['Other',9]].map(([n,v],i)=>`<div class="part"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="display:inline-flex;align-items:center;gap:6px"><i class="sw" style="background:var(--hl-${i+1});--g:var(--glow-${i+1})"></i>${n}</span><span>${v}%</span></div><div class="trk"><div class="fil" style="width:${v/38*100}%;${v4?'':`background:var(--hl-${i+1});`}--c:var(--hl-${i+1});--g:var(--glow-${i+1});--i:${i}"></div></div></div>`).join('')}</div></div>
+  </div>
+  ${v4?`<nav class="tabbar" aria-label="Sections, phone"><button type="button" aria-current="page" data-ic="bounce"><svg class="i"><use href="#i-home"/></svg>Overview</button><button type="button" data-ic="bounce"><svg class="i"><use href="#i-chart"/></svg>Reports</button><button type="button" data-ic="spin"><svg class="i"><use href="#i-gear"/></svg>Settings</button></nav>`:''}`;
+}
+
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const series=[0,1,2,3,4].map(k=>Array.from({length:12},(_,i)=>Math.round(70-k*11+Math.sin(i/2+k)*8+i*(1.6-k*.2)+rnd()*6)));
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const bars=[42,45,41,48,52,50,55,58,54,61,63,71];
+
+function draw(svg,type){
+  const W=svg.clientWidth,H=180,L=30,R=type==='bars'?4:8,T=14,B=22;if(W<L+R+60)return;
+  const max=80,y=v=>T+(H-T-B)*(1-v/max);let h='';
+  for(let k=0;k<=4;k++){const v=max*k/4;h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chart-grid)" stroke-dasharray="${k?'3 3':''}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}${type==='bars'?'k':''}</text>`}
+  if(type==='lines'){
+    const n=12,x=i=>L+(W-L-R)*i/(n-1);
+    const every=W<420?3:2;
+    for(let i=0;i<n;i++)if((i%every===0&&(n-1-i)*(W-L-R)/(n-1)>=56)||i===n-1)h+=`<text x="${x(i)}" y="${H-5}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">W${i+1}</text>`;
+    const f=svg.dataset.focus;
+    const order=[0,1,2,3,4].filter(k=>String(k)!==f).concat(f!=null?[+f]:[]);
+    const dd=k=>series[k].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+    order.forEach(k=>{h+=`<path class="s${String(k)===f?' on':''}" data-k="${k}" pathLength="1" d="${dd(k)}" fill="none" stroke="var(--hl-${k+1})" style="--g:var(--glow-${k+1})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><title>${chans[k]}</title></path>`});
+    if(f!=null)order.forEach(k=>{h+=`<path class="hit" data-k="${k}" d="${dd(k)}" fill="none" stroke="transparent" stroke-width="12" style="cursor:pointer"><title>${chans[k]}</title></path>`});
+  }else{
+    const n=12,bw=(W-L-R)/n;
+    bars.forEach((v,i)=>{const x0=L+i*bw+1,w=bw-2,top=y(v),last=i===n-1,r=Math.min(4,w/2);
+      const bd=`M${x0} ${y(0)}V${top+r}Q${x0} ${top} ${x0+r} ${top}H${x0+w-r}Q${x0+w} ${top} ${x0+w} ${top+r}V${y(0)}Z`,gl=last&&svg.closest('.v4');
+      if(gl)h+=`<defs><linearGradient id="hlg-tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hl-1)" stop-opacity="1"/><stop offset="1" stop-color="var(--hl-1)" stop-opacity=".84"/></linearGradient><linearGradient id="hlg-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+      h+=`<path class="bar${last?' hlbar':''}" style="--i:${i}${last?';--g:var(--glow-1)':''}" d="${bd}" fill="${gl?'url(#hlg-tint)':last?'var(--hl-1)':'var(--chart-mono-4)'}"${gl?' stroke="rgb(255 255 255 / 55%)" stroke-width="1" vector-effect="non-scaling-stroke"':''}><title>${months[i]}: ${v}k sessions</title></path>`;
+      if(gl)h+=`<path class="bar hlbar hlsheen" aria-hidden="true" style="--i:${i}" d="${bd}" fill="url(#hlg-sheen)" pointer-events="none"/>`;
+      if(last)h+=`<text class="lbl" x="${x0+w}" y="${top-5}" text-anchor="end">${v}k</text>`;
+      if(W>=420||(n-1-i)%2===0)h+=`<text x="${x0+w/2}" y="${H-5}" text-anchor="middle">${months[i]}</text>`;});
+  }
+  svg.innerHTML=h;
+}
+
+// selection groups: before = instant, after = sliding thumb
+const groups=[['.seg','button','aria-pressed','true','false'],['.tabs','button','aria-selected','true','false'],['.tabbar','button','aria-current','page',null]];
+function wire(p,v4){
+  groups.forEach(([gs,bs,attr,on,off])=>p.querySelectorAll(gs).forEach(g=>{
+    const btns=[...g.querySelectorAll(bs)];let th=null;
+    if(v4){th=document.createElement('span');th.className='thumb';th.setAttribute('aria-hidden','true');g.prepend(th);g.style.setProperty('--n',btns.length);}
+    const set=i=>{btns.forEach((b,k)=>{if(k===i)b.setAttribute(attr,on);else if(off)b.setAttribute(attr,off);else b.removeAttribute(attr)});if(th)g.style.setProperty('--i',i);};
+    set(Math.max(0,btns.findIndex(b=>b.getAttribute(attr)===on)));
+    btns.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+  }));
+  if(!v4)return;
+  const svg=p.querySelector('[data-chart=lines] svg'),lb=[...p.querySelectorAll('.legend button')];
+  let pinned=0;
+  let reo=0;
+  const focus=k=>{if(svg.dataset.focus===String(k))return;svg.dataset.focus=k;
+    const ps=[...svg.querySelectorAll('path.s')];if(!ps.length){draw(svg,'lines');return;}
+    ps.forEach(q=>q.classList.toggle('on',q.dataset.k===String(k)));
+    clearTimeout(reo);reo=setTimeout(()=>{const on=svg.querySelector('path.s.on');if(on)svg.insertBefore(on,svg.querySelector('path.hit'));},260);};
+  lb.forEach((b,k)=>{b.addEventListener('click',()=>{pinned=k;lb.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===k)));focus(k)});b.addEventListener('pointerenter',()=>focus(k));b.addEventListener('pointerleave',()=>focus(pinned));});
+  svg.addEventListener('pointerover',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k!=null)focus(+k)});
+  svg.addEventListener('pointerleave',()=>focus(pinned));
+  svg.dataset.focus=0;svg.classList.add('dim');
+}
+
+document.querySelectorAll('[data-panel]').forEach(p=>{
+  const v4=p.dataset.panel==='after';
+  p.innerHTML=panelHTML(p.dataset.panel,p.dataset.mode);
+  wire(p,v4);
+  p.querySelectorAll('[data-chart]').forEach(c=>{const svg=c.querySelector('svg');const ro=new ResizeObserver(()=>draw(svg,c.dataset.chart));ro.observe(c);});
+  if(v4){
+    const rm=matchMedia('(prefers-reduced-motion: reduce)');
+    const cards=[...p.querySelectorAll('.card')].filter(c=>c.querySelector('svg[role=img],.fil')||c.hasAttribute('data-demo'));
+    const play=card=>{const svg=card.querySelector('svg[role=img]');
+      if(svg){svg.classList.remove('enter');void svg.getBoundingClientRect();svg.classList.add('enter');clearTimeout(svg._t);svg._t=setTimeout(()=>svg.classList.remove('enter'),1500);}
+      card.classList.add('in');if(card.hasAttribute('data-demo')&&p._demo){p._demo=false;demoIcons(card);}};
+    let io=null,alive=false;
+    const arm=()=>{p.classList.add('motion');cards.forEach(c=>{c.classList.remove('in');const s=c.querySelector('svg.enter');if(s)s.classList.remove('enter');});
+      if(!('IntersectionObserver' in window)){requestAnimationFrame(()=>cards.forEach(play));return;}
+      if(io)io.disconnect();
+      io=new IntersectionObserver(es=>{alive=true;es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);requestAnimationFrame(()=>play(e.target));});},{threshold:.25});
+      cards.forEach(c=>io.observe(c));
+      // safety: if the viewer never reports visibility, show everything rather than leave charts hidden
+      setTimeout(()=>{if(!alive){if(io)io.disconnect();cards.forEach(play);}},1500);};
+    const note=p.querySelector('.mnote');
+    const sync=()=>{note.hidden=!rm.matches;};sync();rm.addEventListener&&rm.addEventListener('change',sync);
+    if(!rm.matches)arm();
+    p.querySelector('.replay').addEventListener('click',()=>{p._demo=true;
+      const first=cards[0];const r=first.getBoundingClientRect();
+      const vis=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));const onScreen=vis>=Math.min(r.height,innerHeight)*.6;
+      if(!onScreen)first.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'center'});
+      setTimeout(arm,onScreen?0:450);});
+  }
+});
+
+document.addEventListener('touchstart',()=>{},{passive:true});
+// press feedback that works the same on touch screens: a class while a finger or pointer is down
+(()=>{let cur=null;const up=()=>{if(cur){cur.classList.remove('pressed');cur=null;}};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.v4 button');if(!b)return;up();cur=b;b.classList.add('pressed');},{passive:true});
+  ['pointerup','pointercancel','dragstart','scroll'].forEach(t=>document.addEventListener(t,()=>setTimeout(up,t==='pointerup'?90:0),{passive:true,capture:true}));})();
+
+// icon taps: one play per tap, type set by data-ic
+function playIcon(b){const svg=b.querySelector('svg.i');if(!svg)return;const a='ic-'+b.dataset.ic;
+  svg.classList.remove(a);void svg.getBoundingClientRect();svg.classList.add(a);
+  clearTimeout(svg._ic);svg._ic=setTimeout(()=>svg.classList.remove(a),700);}
+document.addEventListener('click',e=>{const b=e.target.closest('.v4 [data-ic]');if(!b)return;
+  if(b.hasAttribute('aria-pressed')){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(!on)return;}
+  playIcon(b);});
+function demoIcons(card){[...card.querySelectorAll('[data-ic]')].forEach((b,i)=>setTimeout(()=>{
+  if(b.hasAttribute('aria-pressed')){const was=b.getAttribute('aria-pressed');if(was==='true')return;b.setAttribute('aria-pressed','true');setTimeout(()=>b.setAttribute('aria-pressed',was),1100);}
+  playIcon(b);},250+i*110));}
+
+// colour tables
+const chip=v=>v&&v.startsWith('#')?`<span class="chip"><i style="background:${v}"></i>${v}</span>`:`<code>${v}</code>`;
+const tbl=(id,head,rows)=>{$(id).innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`};
+tbl('#hls',['Token','Colour','Glow','Use'],DATA.hls.map(([t,v,u])=>[`<code>--${t}</code>`,chip(v),`<code>--glow-${t.slice(3)}</code>`,u]));
+tbl('#greys',['Token','Value','Use'],DATA.greys.map(([t,v,u])=>[`<code>--${t}</code>`,chip(v),u]));
+tbl('#stat',['Token','Colour','Use'],DATA.stat.map(([t,v,u])=>[`<code>--${t}</code>`,chip(v),u]));
+}
+</script>
+</body>
+</html>
