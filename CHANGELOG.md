@@ -39,7 +39,7 @@ Dashboards built by other AI agents had no icon animations. Four things caused i
 - `examples/minimal.html`: a small dashboard built only from the three files.
 - `tools/sync-starter.mjs`: copies the current `tokens.css`, `components.css` and `dls.js` into `starter.html`.
 - `CHANGELOG.md` (this file) and the `dls-version` meta tag for pages.
-- README rewritten, with screenshots in `docs/screenshots/`.
+- README rewritten, with screenshots in `docs/screenshots/`, including the minimal example and three colour washes.
 
 ### Changed
 
@@ -103,5 +103,5 @@ The baseline in this repository: the approved fluorescent dark design language.
 
 - Icon tile labels and the reduce-motion note use `--fg` and `--muted-fg`, which no token defines, so they show in white instead of grey. This is kept as approved and is still the case in 2.1.0.
 
-[2.1.0]: https://github.com/kaushikdas0/dashboard-dls/compare/v2.0.0...v2.1.0
-[2.0.0]: https://github.com/kaushikdas0/dashboard-dls/releases/tag/v2.0.0
+[2.1.0]: https://github.com/kaushikdas0/dashboard-dls/compare/98b8484...main
+[2.0.0]: https://github.com/kaushikdas0/dashboard-dls/tree/98b8484

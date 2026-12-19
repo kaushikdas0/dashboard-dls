@@ -48,7 +48,11 @@ It is plain CSS and one small script, with no build step and no dependencies. It
 
 **One file or a Claude artifact.** Copy `starter.html`. It already holds the CSS and the runtime. Change the content, keep the classes, and set `data-wash` on the root to your dashboard's name.
 
-**A multi-file page.** Start from `examples/minimal.html`:
+**A multi-file page.** Start from `examples/minimal.html`, which looks like this:
+
+![The minimal example: a Home energy dashboard built only from tokens.css, components.css and dls.js](docs/screenshots/example-minimal.png)
+
+The pattern is:
 
 ```html
 <link rel="stylesheet" href="tokens.css">
@@ -109,6 +113,8 @@ The glass cards sit over four soft pools of highlight colour. Put the dashboard'
 ```html
 <div class="panel dls ambient" data-wash="Spending">
 ```
+
+![Three dashboards with the same content and different data-wash names, each with its own colour pools](docs/screenshots/colour-washes.png)
 
 For a page that cannot run the script, `DLS.washCSS("Spending")` prints the CSS to paste in, and `AGENTS.md`, section 8, gives the ranges for setting it by hand. `examples/washes.html` shows three dashboards side by side.
 
