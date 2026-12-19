@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home energy</title>
+<meta name="dls-version" content="2.1.0">
+<!-- A small dashboard built only from the three DLS files: tokens.css, components.css and dls.js.
+     Use it as the pattern for a multi-file dashboard. The numbers are sample data. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+/* Page layout only. Every colour, size and effect comes from the DLS files. */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.dls .card{padding:16px;gap:10px}
+</style>
+</head>
+<body class="ambient">
+<!-- Icon sprite: simple stroke icons in the Lucide style -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<main class="wrap">
+  <!-- The root: panel, dls and ambient, plus data-wash with this dashboard's name -->
+  <div class="panel dls ambient" data-wash="Home energy">
+
+    <div class="navbar">
+      <span class="brand">Home energy</span>
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" aria-selected="true">Overview</button>
+        <button role="tab" aria-selected="false">Rooms</button>
+        <button role="tab" aria-selected="false">Bills</button>
+      </div>
+      <span class="sp"></span>
+      <button class="btn btn-ghost btn-icon" aria-label="Refresh" data-ic="spin"><svg class="i"><use href="#i-refresh"/></svg></button>
+      <button class="btn btn-ghost btn-icon" aria-label="Alerts" data-ic="wiggle"><svg class="i"><use href="#i-bell"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <div class="ph">
+        <h3>This month</h3>
+        <div class="acts">
+          <div class="seg" role="group" aria-label="Date range">
+            <button aria-pressed="false">7 days</button><button aria-pressed="true">30 days</button><button aria-pressed="false">90 days</button>
+          </div>
+          <button class="btn btn-outline" data-ic="nudge-down"><svg class="i"><use href="#i-down"/></svg>Export</button>
+        </div>
+      </div>
+      <p class="mnote" hidden>Your device is set to reduce motion, so the animations stay off. Tap Replay animations to see them once.</p>
+      <div class="grid3">
+        <div class="card kpi">
+          <div class="lab">Energy used<svg class="i"><use href="#i-bolt"/></svg></div>
+          <div class="val">412 kWh</div>
+          <div class="trend good"><svg class="i" aria-hidden="true"><use href="#i-dn"/></svg><b>6%</b><span>less than last month</span></div>
+        </div>
+        <div class="card kpi">
+          <div class="lab">Bill so far<svg class="i"><use href="#i-wallet"/></svg></div>
+          <div class="val"><span data-money>$118.40</span></div>
+          <div class="row"><button class="pill" data-money-toggle data-ic="bounce" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg><span data-money-label>Show</span></button></div>
+        </div>
+        <div class="card kpi">
+          <div class="lab">Solar share<svg class="i"><use href="#i-sun"/></svg></div>
+          <div class="val">31%</div>
+          <div class="trend good"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><b>4 points</b><span>more than last month</span></div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge b-success"><svg class="i"><use href="#i-check"/></svg>Meter online</span>
+        <span class="badge b-warning"><svg class="i"><use href="#i-alert"/></svg>Dryer ran at peak time</span>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grid2">
+        <div class="card">
+          <div><h4 class="card-t">Daily use by room</h4><p class="card-d">The kitchen leads. Pick another room to bring it forward.</p></div>
+          <div class="chart" id="byRoom"><svg role="img" aria-label="Line chart of daily energy use for three rooms over fourteen days"></svg></div>
+        </div>
+        <div class="card">
+          <div><h4 class="card-t">Monthly use</h4><p class="card-d">Greys for past months, highlight 1 for this month.</p></div>
+          <div class="chart" id="monthly"><svg role="img" aria-label="Bar chart of monthly energy use with this month highlighted"></svg></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 class="card-t">Where the energy went</h4>
+        <div class="parts" id="parts"></div>
+      </div>
+      <div class="ph"><span></span><div class="acts">
+        <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay animations</button>
+      </div></div>
+    </div>
+
+    <nav class="tabbar" aria-label="Sections, phone">
+      <button type="button" aria-current="page" data-ic="bounce"><svg class="i"><use href="#i-home"/></svg>Overview</button>
+      <button type="button" data-ic="bounce"><svg class="i"><use href="#i-chart"/></svg>Rooms</button>
+      <button type="button" data-ic="spin"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+    </nav>
+  </div>
+</main>
+
+<script src="../dls.js"></script>
+<script>
+{
+  // Sample data. Replace it with your own.
+  const days = Array.from({ length: 14 }, (_, i) => 'Day ' + (i + 1));
+  DLS.lineChart(document.getElementById('byRoom'), {
+    labels: days,
+    unit: ' kWh',
+    series: [
+      { name: 'Kitchen', values: [6.1, 5.8, 6.4, 6.9, 6.2, 7.4, 7.9, 6.5, 6.0, 6.6, 7.1, 6.8, 7.6, 8.0] },
+      { name: 'Living room', values: [4.2, 4.5, 4.1, 4.4, 4.9, 5.6, 5.9, 4.3, 4.0, 4.6, 4.8, 4.4, 5.2, 5.5] },
+      { name: 'Bedrooms', values: [2.9, 3.1, 3.0, 2.8, 3.3, 3.9, 4.1, 3.0, 2.7, 3.2, 3.4, 3.1, 3.7, 3.8] }
+    ]
+  });
+  DLS.barChart(document.getElementById('monthly'), {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    values: [468, 455, 430, 402, 395, 418, 446, 452, 421, 409, 438, 412]
+  });
+  const parts = [['Kitchen', 44], ['Living room', 31], ['Bedrooms', 19], ['Other', 6]];
+  document.getElementById('parts').innerHTML = parts.map(([n, v], i) =>
+    `<div class="part"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="display:inline-flex;align-items:center;gap:6px"><i class="sw" style="background:var(--hl-${i + 1});--g:var(--glow-${i + 1})"></i>${n}</span><span>${v}%</span></div><div class="trk"><div class="fil" style="width:${v / 44 * 100}%;--c:var(--hl-${i + 1});--g:var(--glow-${i + 1});--i:${i}"></div></div></div>`
+  ).join('');
+}
+</script>
+</body>
+</html>

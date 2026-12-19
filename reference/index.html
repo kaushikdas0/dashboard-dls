@@ -1215,7 +1215,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;width
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol></svg>
 <header class="wrap hero">
-  <p class="tag" style="display:inline-block;margin-bottom:12px">Version 2 · 18 December 2026</p>
+  <p class="tag" style="display:inline-block;margin-bottom:12px">Version 2.1.0 · 19 December 2026</p>
   <h1>Dashboard design language</h1>
   <p class="lead">Every dashboard starts from this page. It is dark only: black, white and grey, with five fluorescent colours that appear only where they mean something, each with a soft glow underneath. Controls are iOS 27 style pills, cards and highlights are liquid glass over a soft colour wash, and small animations show data arriving and icons responding to taps.</p>
 </header>
@@ -1276,11 +1276,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;width
 
   <section class="sec" aria-labelledby="h-use" style="padding-bottom:56px">
     <h2 id="h-use">Using it</h2>
-    <p>The DLS folder has everything a new dashboard needs. Start from the starter page, or paste the two CSS files into a single-file page in this order.</p>
+    <p>The DLS folder has everything a new dashboard needs. Start from the starter page, or load the two CSS files and the runtime in this order. AI agents start with <code>AGENTS.md</code>.</p>
     <ul class="checks">
       <li><code>tokens.css</code>: every colour, glow, font and motion value.</li>
       <li><code>components.css</code>: cards, stat tiles, pills, tabs, charts, glass and animations.</li>
+      <li><code>dls.js</code>: the runtime that plays icon taps and every other animation, slides the tabs, draws charts, masks money and gives each dashboard its own colour wash from <code>data-wash</code>. Load it last.</li>
       <li><code>starter.html</code>: the sample dashboard above as one page, ready to copy and change.</li>
+      <li><code>AGENTS.md</code>: step-by-step instructions and a handover checklist for AI agents.</li>
+      <li><code>CHANGELOG.md</code>: every version, with the steps to upgrade a page you already built.</li>
       <li><code>master-dashboard-dls.md</code> and <code>components.md</code>: the full written spec.</li>
     </ul>
   </section>

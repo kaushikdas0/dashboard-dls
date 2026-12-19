@@ -1,10 +1,11 @@
 # Components
 
-Sizes and behaviour for each part. `components.css` implements all of them in plain CSS under the `.dls` class. In a shadcn/ui project, use the matching shadcn component with these tokens and keep these sizes.
+Sizes and behaviour for each part, version 2.1.0. `components.css` implements all of them in plain CSS under the `.dls` class, and `dls.js` runs everything that moves. In a shadcn/ui project, use the matching shadcn component with these tokens and keep these sizes. Copy-paste markup for each part is in `AGENTS.md`, section 6.
 
 ## Dashboard root
 
 - `class="panel dls ambient"`: dark background with a soft wash of the five highlight colours, which the glass cards sit over.
+- `data-wash="<dashboard name>"`: gives this dashboard its own wash (see Colour wash).
 - Groups stack 28px apart; items in a group sit 12px apart. Maximum page width 1240px.
 
 ## Card
@@ -60,20 +61,33 @@ Sizes and behaviour for each part. `components.css` implements all of them in pl
 
 - 8px grooved track. The fill is tinted glass in its highlight colour with a glow under it.
 
-## Icon tiles
+## Icon tiles and icon taps
 
-- Square pill tiles with a 20px icon over an 11px label. Each moves once on tap, set with `data-ic`: `wiggle`, `spin`, `tick`, `pop`, `nudge-right`, `nudge-down`, `bounce`.
-- A toggle such as Favourite turns into tinted glass in its own colour while on.
+- Square pill tiles with a 20px icon over an 11px label.
+- Every button that holds an icon moves once on tap, set with `data-ic`: `wiggle`, `spin`, `tick`, `pop`, `nudge-right`, `nudge-left`, `nudge-down`, `nudge-up`, `bounce`. The icon must be an inline `<svg class="i">`. `dls.js` plays the movement; the CSS alone does not.
+- A toggle such as Favourite carries `aria-pressed`, `--c` and `--g`, moves only when it turns on, and turns into tinted glass in its own colour while on.
+- Timings: wiggle 0.42s, spin 0.5s, pop 0.32s, tick 0.26s, nudges and bounce 0.28s.
 
 ## Motion
 
-- Animations play only while the root has the `motion` class, which the script adds when the device allows motion. When a card scrolls into view, it plays once: lines draw in, bars rise, fills grow and the glow lights up last.
+- Animations play only while the root has the `motion` class, which `dls.js` adds when the device allows motion. When a card scrolls into view, it plays once: lines draw in, bars rise, fills grow and the glow lights up last.
 - A Replay animations button plays everything once, even on a device set to reduce motion.
 - On devices set to reduce motion, animations stay off until Replay is pressed.
 
 ## Masked money
 
-- Amounts show as dots with a Show pill. Show reveals them for 60 seconds, and they hide again when the tab loses focus.
+- Put each amount in an element with `data-money`. It shows as dots, with a Show pill that has `data-money-toggle`.
+- Show reveals the amounts for 60 seconds, and they hide again when the tab loses focus. `dls.js` does both.
+
+## Colour wash
+
+- Four pools of highlight colour on the root, set by the `--wash-1-*` to `--wash-4-*` tokens: colour, position, size and strength.
+- `data-wash="<dashboard name>"` makes `dls.js` pick a layout from the name, inside the allowed ranges. The defaults are the approved version 2 layout.
+- Ranges: positions alternate left (2% to 12%) and right (88% to 98%); heights fall in four bands from top to bottom; width 42% to 52%; height 15% to 21%; strength 12% to 16% for lime and tangerine, 16% to 22% for the others.
+
+## Charts from code
+
+- `DLS.lineChart(element, {labels, series, unit})` and `DLS.barChart(element, {labels, values, unit, highlight})` draw charts that follow these specs, with the legend, the glow and the entrance.
 
 ## Fallbacks
 

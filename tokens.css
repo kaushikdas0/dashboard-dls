@@ -1,4 +1,4 @@
-/* Dashboard DLS v2 (18 December 2026). Dark only.
+/* Dashboard DLS v2.1.0 (19 December 2026). Dark only.
    Monochrome greys from shadcn/ui's Neutral theme, five fluorescent highlights with a glow under each,
    iOS 27 style pills and liquid glass. Load this file first, then components.css. MIT licence, see LICENSE. */
 
@@ -92,6 +92,15 @@
   --glass-blur: 24px;
   --glass-filter: blur(var(--glass-blur)) saturate(170%);
   --ambient: radial-gradient(60% 45% at 12% 0%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%);
+
+  /* wash:start (v2.1.0) The colour wash behind the glass cards: four pools of highlight colour.
+     These defaults are the approved v2 layout. Give every dashboard its own layout with data-wash="<name>"
+     on its root (dls.js fills these in), or set them by hand within the ranges in AGENTS.md, section 8. */
+  --wash-1-c: var(--hl-1); --wash-1-x: 90%; --wash-1-y: 8%;  --wash-1-w: 45%; --wash-1-h: 20%; --wash-1-s: 22%;
+  --wash-2-c: var(--hl-3); --wash-2-x: 4%;  --wash-2-y: 34%; --wash-2-w: 50%; --wash-2-h: 18%; --wash-2-s: 20%;
+  --wash-3-c: var(--hl-5); --wash-3-x: 94%; --wash-3-y: 58%; --wash-3-w: 48%; --wash-3-h: 16%; --wash-3-s: 22%;
+  --wash-4-c: var(--hl-2); --wash-4-x: 8%;  --wash-4-y: 84%; --wash-4-w: 50%; --wash-4-h: 16%; --wash-4-s: 14%;
+  /* wash:end */
 
   /* Type */
   --font-sans: -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Geist",ui-sans-serif,system-ui,sans-serif;

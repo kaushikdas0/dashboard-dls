@@ -1,7 +1,8 @@
-/* Dashboard DLS v2: components. Load after tokens.css.
-   Put class="panel dls ambient" on the dashboard's root element. Base parts come first, then the
-   dashboard layout, then glass, then the v2 layer (glow, glass highlights, glass cards, motion, icon taps),
-   which wins where they overlap. MIT licence, see LICENSE. */
+/* Dashboard DLS v2.1.0 (19 December 2026): components. Load after tokens.css, and load dls.js at the end of <body>.
+   Put class="panel dls ambient" and data-wash="<dashboard name>" on the dashboard's root element.
+   Icon taps, entrances and the sliding thumb need dls.js: CSS alone does not play them.
+   Base parts come first, then the dashboard layout, then glass, then the v2 layer (glow, glass highlights,
+   glass cards, motion, icon taps), which wins where they overlap. MIT licence, see LICENSE. */
 
 /* 1. Base parts: cards, stat tiles, buttons, inputs, tabs, badges, pills */
 *,*::before,*::after{box-sizing:border-box}
@@ -133,6 +134,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .panel .card-t{font-size:14px}.panel .card-d{font-size:13px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl .field{flex:1 1 160px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 56px}
+[hidden]{display:none!important}
 
 /* 3. Glass */
 /* Dashboard DLS v2: iOS-style shapes and glass.
@@ -165,7 +168,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .dls .navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-edge);min-width:0}
 .dls .navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
 .dls .navbar .sp{flex:1}
-@media (pointer:coarse){.dls .btn,.dls .inp,.dls .tabs button,.dls .seg button{min-height:44px}G.btn-icon{width:44px}}
+@media (pointer:coarse){.dls .btn,.dls .inp,.dls .tabs button,.dls .seg button{min-height:44px}.dls .btn-icon{width:44px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dls .card,.dls.card,.dls .inp,.dls .tabs,.dls .seg,.dls .navbar,.dls .btn-outline,.dls .btn-secondary{background:var(--card)}}
 
 
@@ -304,6 +307,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 @keyframes ic-pop{0%{transform:scale(1)}40%{transform:scale(1.32)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes ic-nudge-right{0%,100%{transform:translateX(0)}45%{transform:translateX(4px)}}
 @keyframes ic-nudge-down{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+@keyframes ic-nudge-left{0%,100%{transform:translateX(0)}45%{transform:translateX(-4px)}}
+@keyframes ic-nudge-up{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
 @keyframes ic-bounce{0%,100%{transform:scale(1)}40%{transform:scale(.84)}75%{transform:scale(1.08)}}
 @keyframes ic-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .dls.motion svg.i.ic-wiggle{transform-origin:50% 12%;animation:ic-wiggle .42s ease-in-out}
@@ -311,6 +316,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .dls.motion svg.i.ic-pop{animation:ic-pop .32s cubic-bezier(.16,1,.3,1)}
 .dls.motion svg.i.ic-nudge-right{animation:ic-nudge-right .28s ease-out}
 .dls.motion svg.i.ic-nudge-down{animation:ic-nudge-down .28s ease-out}
+.dls.motion svg.i.ic-nudge-left{animation:ic-nudge-left .28s ease-out}
+.dls.motion svg.i.ic-nudge-up{animation:ic-nudge-up .28s ease-out}
 .dls.motion svg.i.ic-bounce{animation:ic-bounce .28s cubic-bezier(.16,1,.3,1)}
 .dls.motion svg.i.ic-tick .tk{stroke-dasharray:1;animation:ic-tick .26s ease-out .04s both}
 @media (prefers-reduced-motion:reduce){.dls .ib:active,.dls .ib.pressed{transform:none}}
@@ -358,12 +365,16 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 /* 13. Glass cards. Cards become frosted glass over a
    softly coloured backdrop, so the blur has something to show. Text sits on a dark, mostly opaque
    base, so contrast stays the same as the solid cards. */
+/* wash:start (v2.1.0) Four soft pools of highlight colour behind the glass. Each dashboard gets its own
+   layout from data-wash="<name>" (dls.js sets the --wash-* variables). The defaults in tokens.css are the
+   approved v2 layout. Ranges and the manual recipe are in AGENTS.md, section 8. */
 .panel.dls.ambient{background:
-  radial-gradient(45% 20% at 90% 8%,color-mix(in oklch,var(--hl-1) 22%,transparent),transparent 70%),
-  radial-gradient(50% 18% at 4% 34%,color-mix(in oklch,var(--hl-3) 20%,transparent),transparent 70%),
-  radial-gradient(48% 16% at 94% 58%,color-mix(in oklch,var(--hl-5) 22%,transparent),transparent 70%),
-  radial-gradient(50% 16% at 8% 84%,color-mix(in oklch,var(--hl-2) 14%,transparent),transparent 70%),
+  radial-gradient(var(--wash-1-w) var(--wash-1-h) at var(--wash-1-x) var(--wash-1-y),color-mix(in oklch,var(--wash-1-c) var(--wash-1-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-2-w) var(--wash-2-h) at var(--wash-2-x) var(--wash-2-y),color-mix(in oklch,var(--wash-2-c) var(--wash-2-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-3-w) var(--wash-3-h) at var(--wash-3-x) var(--wash-3-y),color-mix(in oklch,var(--wash-3-c) var(--wash-3-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-4-w) var(--wash-4-h) at var(--wash-4-x) var(--wash-4-y),color-mix(in oklch,var(--wash-4-c) var(--wash-4-s),transparent),transparent 70%),
   var(--ambient),var(--background)}
+/* wash:end */
 .dls .card,.dls.card{
   background:linear-gradient(160deg,rgb(255 255 255 / 9%) 0%,rgb(255 255 255 / 4%) 40%,rgb(255 255 255 / 3%) 100%),rgb(16 18 23 / 44%);
   -webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);

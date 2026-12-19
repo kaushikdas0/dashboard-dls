@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour washes</title>
+<meta name="dls-version" content="2.1.0">
+<!-- Three dashboards with the same content and different names in data-wash.
+     Each name gives its own layout of the four colour pools; the cards and contrast stay the same. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+/* Page layout only */
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 48px}
+.row3 .panel{min-height:620px}
+.row3 .card{padding:16px;gap:8px}
+.cap{margin:10px 4px 0;font:13px var(--font-mono);color:var(--muted-foreground)}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blank{height:120px}
+</style>
+</head>
+<body class="ambient">
+<div class="row3" id="row"></div>
+<script src="../dls.js"></script>
+<script>
+{
+  const names = ['Home energy', 'Spending', 'Travel'];
+  const tile = (lab, val) => `<div class="card kpi"><div class="lab">${lab}</div><div class="val">${val}</div></div>`;
+  document.getElementById('row').innerHTML = names.map(n => `
+    <div>
+      <div class="panel dls ambient" data-wash="${n}">
+        <div class="ph"><h3>${n}</h3></div>
+        <div class="k">${tile('This week', '412')}${tile('Change', '6%')}</div>
+        <div class="card"><h4 class="card-t">Trend</h4><div class="blank"></div></div>
+        <div class="card"><h4 class="card-t">Breakdown</h4><div class="blank"></div></div>
+      </div>
+      <p class="cap">data-wash="${n}"</p>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>

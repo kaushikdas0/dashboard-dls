@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard</title>
+<meta name="dls-version" content="2.1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- Starter dashboard built only from the DLS. tokens.css and components.css are inlined so this one file works anywhere.
-     Change the content in panelHTML() and the data arrays; keep the classes. -->
+<!-- Starter dashboard, Dashboard DLS v2.1.0. tokens.css, components.css and dls.js are inlined so this one file works anywhere.
+     Change the content in panelHTML() and the data arrays; keep the classes.
+     Set data-wash on the dashboard root to this dashboard's name, so it gets its own colour wash.
+     To upgrade later, replace the <style> block and the dls.js <script> block with the new files (see CHANGELOG.md). -->
 <style>
-/* Dashboard DLS v2 (18 December 2026). Dark only.
+/* Dashboard DLS v2.1.0 (19 December 2026). Dark only.
    Monochrome greys from shadcn/ui's Neutral theme, five fluorescent highlights with a glow under each,
    iOS 27 style pills and liquid glass. Load this file first, then components.css. MIT licence, see LICENSE. */
 
@@ -105,6 +108,15 @@
   --glass-filter: blur(var(--glass-blur)) saturate(170%);
   --ambient: radial-gradient(60% 45% at 12% 0%, color-mix(in oklch, var(--hl-5) 9%, transparent), transparent 70%);
 
+  /* wash:start (v2.1.0) The colour wash behind the glass cards: four pools of highlight colour.
+     These defaults are the approved v2 layout. Give every dashboard its own layout with data-wash="<name>"
+     on its root (dls.js fills these in), or set them by hand within the ranges in AGENTS.md, section 8. */
+  --wash-1-c: var(--hl-1); --wash-1-x: 90%; --wash-1-y: 8%;  --wash-1-w: 45%; --wash-1-h: 20%; --wash-1-s: 22%;
+  --wash-2-c: var(--hl-3); --wash-2-x: 4%;  --wash-2-y: 34%; --wash-2-w: 50%; --wash-2-h: 18%; --wash-2-s: 20%;
+  --wash-3-c: var(--hl-5); --wash-3-x: 94%; --wash-3-y: 58%; --wash-3-w: 48%; --wash-3-h: 16%; --wash-3-s: 22%;
+  --wash-4-c: var(--hl-2); --wash-4-x: 8%;  --wash-4-y: 84%; --wash-4-w: 50%; --wash-4-h: 16%; --wash-4-s: 14%;
+  /* wash:end */
+
   /* Type */
   --font-sans: -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Geist",ui-sans-serif,system-ui,sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -129,10 +141,11 @@
   --ease: cubic-bezier(.32,.72,0,1);
 }
 
-/* Dashboard DLS v2: components. Load after tokens.css.
-   Put class="panel dls ambient" on the dashboard's root element. Base parts come first, then the
-   dashboard layout, then glass, then the v2 layer (glow, glass highlights, glass cards, motion, icon taps),
-   which wins where they overlap. MIT licence, see LICENSE. */
+/* Dashboard DLS v2.1.0 (19 December 2026): components. Load after tokens.css, and load dls.js at the end of <body>.
+   Put class="panel dls ambient" and data-wash="<dashboard name>" on the dashboard's root element.
+   Icon taps, entrances and the sliding thumb need dls.js: CSS alone does not play them.
+   Base parts come first, then the dashboard layout, then glass, then the v2 layer (glow, glass highlights,
+   glass cards, motion, icon taps), which wins where they overlap. MIT licence, see LICENSE. */
 
 /* 1. Base parts: cards, stat tiles, buttons, inputs, tabs, badges, pills */
 *,*::before,*::after{box-sizing:border-box}
@@ -264,6 +277,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .panel .card-t{font-size:14px}.panel .card-d{font-size:13px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl .field{flex:1 1 160px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 56px}
+[hidden]{display:none!important}
 
 /* 3. Glass */
 /* Dashboard DLS v2: iOS-style shapes and glass.
@@ -296,7 +311,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .dls .navbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--radius-pill);background:var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-edge);min-width:0}
 .dls .navbar .brand{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
 .dls .navbar .sp{flex:1}
-@media (pointer:coarse){.dls .btn,.dls .inp,.dls .tabs button,.dls .seg button{min-height:44px}G.btn-icon{width:44px}}
+@media (pointer:coarse){.dls .btn,.dls .inp,.dls .tabs button,.dls .seg button{min-height:44px}.dls .btn-icon{width:44px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dls .card,.dls.card,.dls .inp,.dls .tabs,.dls .seg,.dls .navbar,.dls .btn-outline,.dls .btn-secondary{background:var(--card)}}
 
 
@@ -435,6 +450,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 @keyframes ic-pop{0%{transform:scale(1)}40%{transform:scale(1.32)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes ic-nudge-right{0%,100%{transform:translateX(0)}45%{transform:translateX(4px)}}
 @keyframes ic-nudge-down{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+@keyframes ic-nudge-left{0%,100%{transform:translateX(0)}45%{transform:translateX(-4px)}}
+@keyframes ic-nudge-up{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
 @keyframes ic-bounce{0%,100%{transform:scale(1)}40%{transform:scale(.84)}75%{transform:scale(1.08)}}
 @keyframes ic-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .dls.motion svg.i.ic-wiggle{transform-origin:50% 12%;animation:ic-wiggle .42s ease-in-out}
@@ -442,6 +459,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .dls.motion svg.i.ic-pop{animation:ic-pop .32s cubic-bezier(.16,1,.3,1)}
 .dls.motion svg.i.ic-nudge-right{animation:ic-nudge-right .28s ease-out}
 .dls.motion svg.i.ic-nudge-down{animation:ic-nudge-down .28s ease-out}
+.dls.motion svg.i.ic-nudge-left{animation:ic-nudge-left .28s ease-out}
+.dls.motion svg.i.ic-nudge-up{animation:ic-nudge-up .28s ease-out}
 .dls.motion svg.i.ic-bounce{animation:ic-bounce .28s cubic-bezier(.16,1,.3,1)}
 .dls.motion svg.i.ic-tick .tk{stroke-dasharray:1;animation:ic-tick .26s ease-out .04s both}
 @media (prefers-reduced-motion:reduce){.dls .ib:active,.dls .ib.pressed{transform:none}}
@@ -489,12 +508,16 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 /* 13. Glass cards. Cards become frosted glass over a
    softly coloured backdrop, so the blur has something to show. Text sits on a dark, mostly opaque
    base, so contrast stays the same as the solid cards. */
+/* wash:start (v2.1.0) Four soft pools of highlight colour behind the glass. Each dashboard gets its own
+   layout from data-wash="<name>" (dls.js sets the --wash-* variables). The defaults in tokens.css are the
+   approved v2 layout. Ranges and the manual recipe are in AGENTS.md, section 8. */
 .panel.dls.ambient{background:
-  radial-gradient(45% 20% at 90% 8%,color-mix(in oklch,var(--hl-1) 22%,transparent),transparent 70%),
-  radial-gradient(50% 18% at 4% 34%,color-mix(in oklch,var(--hl-3) 20%,transparent),transparent 70%),
-  radial-gradient(48% 16% at 94% 58%,color-mix(in oklch,var(--hl-5) 22%,transparent),transparent 70%),
-  radial-gradient(50% 16% at 8% 84%,color-mix(in oklch,var(--hl-2) 14%,transparent),transparent 70%),
+  radial-gradient(var(--wash-1-w) var(--wash-1-h) at var(--wash-1-x) var(--wash-1-y),color-mix(in oklch,var(--wash-1-c) var(--wash-1-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-2-w) var(--wash-2-h) at var(--wash-2-x) var(--wash-2-y),color-mix(in oklch,var(--wash-2-c) var(--wash-2-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-3-w) var(--wash-3-h) at var(--wash-3-x) var(--wash-3-y),color-mix(in oklch,var(--wash-3-c) var(--wash-3-s),transparent),transparent 70%),
+  radial-gradient(var(--wash-4-w) var(--wash-4-h) at var(--wash-4-x) var(--wash-4-y),color-mix(in oklch,var(--wash-4-c) var(--wash-4-s),transparent),transparent 70%),
   var(--ambient),var(--background)}
+/* wash:end */
 .dls .card,.dls.card{
   background:linear-gradient(160deg,rgb(255 255 255 / 9%) 0%,rgb(255 255 255 / 4%) 40%,rgb(255 255 255 / 3%) 100%),rgb(16 18 23 / 44%);
   -webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);
@@ -508,8 +531,6 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 @media (forced-colors:active),print{.dls .card{background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 
-.wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 56px}
-[hidden]{display:none!important}
 </style>
 </head>
 <body class="ambient">
@@ -541,6 +562,458 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 <main class="wrap">
   <div class="panel dls ambient" data-panel="after" data-mode="dark"></div>
 </main>
+<!-- dls.js v2.1.0 start: replace this block with the newest dls.js when you upgrade -->
+<script>
+/*! Dashboard DLS runtime v2.1.0 (19 December 2026). MIT licence, see LICENSE.
+ *
+ * Load it once, at the end of <body>, after tokens.css and components.css:
+ *   <script src="dls.js"><\/script>   (written with a backslash here so this file can be pasted inline)
+ * In a single-file page or artifact, paste this whole file into a <script> at the end of <body>.
+ *
+ * CSS alone does not play the DLS animations. This script does, on every element with class "dls":
+ *   1. Motion: adds the "motion" class when the device allows motion. Every animation needs it.
+ *   2. Icon taps: a button with data-ic plays its <svg class="i"> once per tap.
+ *   3. Sliding thumb: the glass thumb under .tabs, .seg and .tabbar slides to the chosen item.
+ *   4. Entrances: charts and progress bars play once when their card scrolls into view.
+ *      A .replay button plays everything again, even on a device set to reduce motion.
+ *   5. Colour wash: data-wash="<dashboard name>" gives the dashboard its own background.
+ *   6. Masked money: [data-money] values stay hidden until a [data-money-toggle] button is pressed,
+ *      then hide again after 60 seconds or when the tab loses focus.
+ *   7. Charts: DLS.lineChart() and DLS.barChart() draw charts that follow the rules.
+ * It watches the page, so roots, cards and buttons added later (React, Vue, Svelte) work too.
+ *
+ * In the browser console, DLS.audit() lists anything on the page that breaks the DLS rules it can check.
+ */
+(function () {
+  'use strict';
+  if (window.DLS && window.DLS.version) return; // already loaded, for example from starter.html
+
+  var VERSION = '2.1.0';
+  var IC = ['wiggle', 'spin', 'tick', 'pop', 'nudge-right', 'nudge-left', 'nudge-down', 'nudge-up', 'bounce'];
+  var rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var state = new WeakMap(); // root -> { armed, io, alive, cards:Set }
+
+  /* ---------- 5. Colour wash ---------- */
+  function hash(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h;
+  }
+  function rng(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // The same name always gives the same wash. Values stay inside the approved ranges (AGENTS.md, section 8).
+  function washFor(seed) {
+    var r = rng(hash(String(seed).trim().toLowerCase()));
+    var pick = function (a, b) { return Math.round(a + (b - a) * r()); };
+    var hues = [1, 2, 3, 4, 5];
+    for (var i = 4; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = hues[i]; hues[i] = hues[j]; hues[j] = t; }
+    var leftFirst = r() < 0.5;
+    var bands = [[4, 14], [28, 40], [52, 64], [78, 90]];
+    var out = {};
+    for (var k = 0; k < 4; k++) {
+      var n = k + 1, hue = hues[k], left = (k % 2 === 0) ? leftFirst : !leftFirst;
+      var bright = hue === 2 || hue === 4; // lime and tangerine look brighter, so they stay softer
+      out['--wash-' + n + '-c'] = 'var(--hl-' + hue + ')';
+      out['--wash-' + n + '-x'] = (left ? pick(2, 12) : pick(88, 98)) + '%';
+      out['--wash-' + n + '-y'] = pick(bands[k][0], bands[k][1]) + '%';
+      out['--wash-' + n + '-w'] = pick(42, 52) + '%';
+      out['--wash-' + n + '-h'] = pick(15, 21) + '%';
+      out['--wash-' + n + '-s'] = (bright ? pick(12, 16) : pick(16, 22)) + '%';
+    }
+    return out;
+  }
+  function washCSS(seed, selector) {
+    var v = washFor(seed), lines = [];
+    for (var key in v) lines.push('  ' + key + ': ' + v[key] + ';');
+    return (selector || '.panel.dls.ambient') + ' {\n' + lines.join('\n') + '\n}';
+  }
+  function applyWash(root) {
+    var seed = root.getAttribute('data-wash');
+    if (!seed || root.__dlsWash === seed) return;
+    var v = washFor(seed);
+    for (var key in v) root.style.setProperty(key, v[key]);
+    root.__dlsWash = seed;
+  }
+
+  /* ---------- 3. Sliding thumb ---------- */
+  var GROUPS = [['.seg', 'aria-pressed', 'true', 'false'], ['.tabs', 'aria-selected', 'true', 'false'], ['.tabbar', 'aria-current', 'page', null]];
+  function wireGroups(root) {
+    GROUPS.forEach(function (g) {
+      root.querySelectorAll(g[0]).forEach(function (el) {
+        if (el.__dlsGroup || el.querySelector(':scope > .thumb')) return; // wired already
+        el.__dlsGroup = true;
+        var btns = Array.prototype.slice.call(el.querySelectorAll('button, a'));
+        if (!btns.length) return;
+        var th = document.createElement('span');
+        th.className = 'thumb'; th.setAttribute('aria-hidden', 'true');
+        el.insertBefore(th, el.firstChild);
+        el.style.setProperty('--n', btns.length);
+        var set = function (i) {
+          btns.forEach(function (b, k) {
+            if (k === i) b.setAttribute(g[1], g[2]);
+            else if (g[3]) b.setAttribute(g[1], g[3]);
+            else b.removeAttribute(g[1]);
+          });
+          el.style.setProperty('--i', i);
+        };
+        var cur = btns.findIndex(function (b) { return b.getAttribute(g[1]) === g[2]; });
+        set(Math.max(0, cur));
+        btns.forEach(function (b, i) { b.addEventListener('click', function () { set(i); }); });
+      });
+    });
+  }
+
+  /* ---------- 1 and 4. Motion and entrances ---------- */
+  function st(root) {
+    var s = state.get(root);
+    if (!s) { s = { armed: false, io: null, alive: false, cards: new Set() }; state.set(root, s); }
+    return s;
+  }
+  function animCards(root) {
+    return Array.prototype.slice.call(root.querySelectorAll('.card')).filter(function (c) {
+      return c.querySelector('svg[role=img], .fil') || c.hasAttribute('data-demo');
+    });
+  }
+  function play(card) {
+    var svg = card.querySelector('svg[role=img]');
+    if (svg) {
+      svg.classList.remove('enter'); void svg.getBoundingClientRect(); svg.classList.add('enter');
+      clearTimeout(svg.__dlsT); svg.__dlsT = setTimeout(function () { svg.classList.remove('enter'); }, 1500);
+    }
+    card.classList.add('in');
+  }
+  function observe(root, s, cards) {
+    cards.forEach(function (c) {
+      if (s.cards.has(c)) return;
+      s.cards.add(c);
+      if (s.io) s.io.observe(c); else requestAnimationFrame(function () { play(c); });
+    });
+  }
+  function arm(root) {
+    var s = st(root);
+    s.armed = true;
+    root.classList.add('motion');
+    s.cards.forEach(function (c) { c.classList.remove('in'); });
+    s.cards = new Set();
+    if (s.io) s.io.disconnect();
+    s.io = null; s.alive = false;
+    if ('IntersectionObserver' in window) {
+      s.io = new IntersectionObserver(function (es) {
+        s.alive = true;
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          s.io.unobserve(e.target);
+          requestAnimationFrame(function () { play(e.target); });
+        });
+      }, { threshold: 0.25 });
+      // Safety: if the viewer never reports visibility, show everything rather than leave charts hidden.
+      setTimeout(function () { if (!s.alive) { s.io.disconnect(); s.io = null; s.cards.forEach(play); } }, 1500);
+    }
+    observe(root, s, animCards(root));
+  }
+  function syncNote(root) {
+    root.querySelectorAll('.mnote').forEach(function (n) { n.hidden = !rm.matches; });
+  }
+
+  /* ---------- 6. Masked money ---------- */
+  var DOTS = '\u2022\u2022\u2022\u2022\u2022\u2022';
+  var shown = false, moneyTimer = 0;
+  function paint(el) {
+    if (!el.hasAttribute('data-value')) el.setAttribute('data-value', el.textContent.trim());
+    var want = shown ? el.getAttribute('data-value') : DOTS;
+    if (el.textContent !== want) el.textContent = want;
+    el.setAttribute('aria-label', shown ? el.getAttribute('data-value') : 'Hidden amount');
+  }
+  function maskAll() {
+    document.querySelectorAll('.dls [data-money]').forEach(paint);
+    document.querySelectorAll('.dls [data-money-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(shown));
+      var label = b.querySelector('[data-money-label]') || (b.querySelector('svg') ? null : b);
+      if (label) label.textContent = shown ? 'Hide' : 'Show';
+    });
+  }
+  function reveal(on) {
+    clearTimeout(moneyTimer);
+    shown = !!on;
+    maskAll();
+    if (shown) moneyTimer = setTimeout(function () { reveal(false); }, 60000);
+  }
+
+  /* ---------- Root set-up ---------- */
+  function setup(root) {
+    if (!root.__dlsRoot) {
+      root.__dlsRoot = true;
+      var s = st(root);
+      // A framework re-render can rewrite the class list. Put "motion" back if it was armed.
+      new MutationObserver(function () {
+        if (s.armed && !root.classList.contains('motion')) root.classList.add('motion');
+        if (root.getAttribute('data-wash') !== root.__dlsWash) { root.__dlsWash = null; applyWash(root); }
+      }).observe(root, { attributes: true, attributeFilter: ['class', 'data-wash', 'style'] });
+      syncNote(root);
+      if (!rm.matches) arm(root);
+    } else {
+      var s2 = st(root);
+      if (s2.armed) observe(root, s2, animCards(root));
+    }
+    applyWash(root);
+    wireGroups(root);
+    root.querySelectorAll('[data-money]').forEach(paint);
+  }
+  function outer(r) {
+    var p = r.parentElement && r.parentElement.closest('.dls');
+    while (p) { r = p; p = r.parentElement && r.parentElement.closest('.dls'); }
+    return r;
+  }
+  // Only the outermost .dls element is a root.
+  function scan(node) {
+    node = node || document.documentElement;
+    if (node.nodeType !== 1) return;
+    var seen = new Set();
+    var inside = node.closest ? node.closest('.dls') : null;
+    if (inside) seen.add(outer(inside));
+    node.querySelectorAll('.dls').forEach(function (r) { seen.add(outer(r)); });
+    seen.forEach(setup);
+  }
+
+  /* ---------- 2. Icon taps ---------- */
+  function playIcon(b) {
+    var svg = b.querySelector('svg.i');
+    if (!svg) return;
+    var a = 'ic-' + b.getAttribute('data-ic');
+    svg.classList.remove(a); void svg.getBoundingClientRect(); svg.classList.add(a);
+    clearTimeout(svg.__dlsIc); svg.__dlsIc = setTimeout(function () { svg.classList.remove(a); }, 700);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var mt = t.closest('.dls [data-money-toggle]');
+    if (mt) { reveal(mt.getAttribute('aria-pressed') !== 'true'); }
+    var rp = t.closest('.dls .replay');
+    if (rp) {
+      var root = outer(rp.closest('.dls')), first = animCards(root)[0];
+      if (first) { // bring the first animated card into view first, so the replay is seen
+        var r = first.getBoundingClientRect();
+        var vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+        if (vis < Math.min(r.height, innerHeight) * 0.6) {
+          first.scrollIntoView({ behavior: rm.matches ? 'auto' : 'smooth', block: 'center' });
+          setTimeout(function () { arm(root); }, 450);
+        } else arm(root);
+      } else arm(root);
+    }
+    var b = t.closest('.dls [data-ic]');
+    if (!b) return;
+    if (b.hasAttribute('aria-pressed')) { // a toggle: animate only when it turns on
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      if (!on) return;
+    }
+    playIcon(b);
+  });
+
+  // Press feedback that works the same on touch screens: .pressed while a finger or pointer is down.
+  (function () {
+    var cur = null;
+    var up = function () { if (cur) { cur.classList.remove('pressed'); cur = null; } };
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.dls button');
+      if (!b) return; up(); cur = b; b.classList.add('pressed');
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'dragstart', 'scroll'].forEach(function (t) {
+      document.addEventListener(t, function () { setTimeout(up, t === 'pointerup' ? 90 : 0); }, { passive: true, capture: true });
+    });
+  })();
+  document.addEventListener('touchstart', function () {}, { passive: true });
+  window.addEventListener('blur', function () { reveal(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) reveal(false); });
+  if (rm.addEventListener) rm.addEventListener('change', function () { document.querySelectorAll('.dls').forEach(syncNote); });
+
+  /* ---------- 7. Charts ---------- */
+  // Line and bar charts drawn the DLS way: greys first, one highlighted series or bar, one y axis.
+  // Put <div class="chart"><svg role="img" aria-label="..."></svg></div> inside a .card, then call
+  // DLS.lineChart(chartDiv, {...}) or DLS.barChart(chartDiv, {...}). Both redraw when the card resizes.
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    var steps = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10];
+    for (var i = 0; i < steps.length; i++) if (m <= steps[i]) return steps[i] * p;
+    return 10 * p;
+  }
+  function fmt(v) { return Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en') : String(Math.round(v * 10) / 10); }
+  function prepSvg(el, label) {
+    var svg = el.tagName && el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.appendChild(svg); }
+    svg.setAttribute('role', 'img');
+    if (!svg.getAttribute('aria-label') && label) svg.setAttribute('aria-label', label);
+    return svg;
+  }
+  function grid(h, W, H, L, R, T, B, max, unit) {
+    var y = function (v) { return T + (H - T - B) * (1 - v / max); };
+    for (var k = 0; k <= 4; k++) {
+      var v = max * k / 4;
+      h.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--chart-grid)"' + (k ? ' stroke-dasharray="3 3"' : '') + '/>' +
+        '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(fmt(v) + (unit || '')) + '</text>');
+    }
+    return y;
+  }
+  function lineChart(el, o) {
+    var svg = prepSvg(el, o.label || 'Line chart');
+    var series = o.series || [], labels = o.labels || [];
+    var lead = o.lead == null ? 0 : o.lead, pinned = lead;
+    var all = []; series.forEach(function (s) { all = all.concat(s.values); });
+    var max = o.max || niceMax(Math.max.apply(null, all) * 1.05);
+    svg.classList.add('dim');
+    function draw() {
+      var W = svg.clientWidth, H = svg.clientHeight || 180, L = 34, R = 8, T = 14, B = 22;
+      if (W < L + R + 60) return;
+      var h = [], y = grid(h, W, H, L, R, T, B, max, o.unit);
+      var n = Math.max(1, (series[0] ? series[0].values.length : 1) - 1);
+      var x = function (i) { return L + (W - L - R) * i / n; };
+      var every = W < 420 ? 3 : 2;
+      labels.forEach(function (lab, i) {
+        if ((i % every === 0 && (n - i) * (W - L - R) / n >= 56) || i === n)
+          h.push('<text x="' + x(i) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === n ? 'end' : 'middle') + '">' + esc(lab) + '</text>');
+      });
+      var order = series.map(function (_, k) { return k; }).filter(function (k) { return k !== lead; }).concat([lead]);
+      var d = function (k) { return series[k].values.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''); };
+      order.forEach(function (k) {
+        if (!series[k]) return;
+        h.push('<path class="s' + (k === lead ? ' on' : '') + '" data-k="' + k + '" pathLength="1" d="' + d(k) + '" fill="none" stroke="var(--hl-' + (k + 1) + ')" style="--g:var(--glow-' + (k + 1) + ')" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><title>' + esc(series[k].name) + '</title></path>');
+      });
+      order.forEach(function (k) {
+        if (!series[k]) return;
+        h.push('<path class="hit" data-k="' + k + '" d="' + d(k) + '" fill="none" stroke="transparent" stroke-width="12" style="cursor:pointer"><title>' + esc(series[k].name) + '</title></path>');
+      });
+      svg.innerHTML = h.join('');
+    }
+    function focus(k) {
+      if (k === lead) return;
+      lead = k;
+      var ps = svg.querySelectorAll('path.s');
+      if (!ps.length) { draw(); return; }
+      ps.forEach(function (q) { q.classList.toggle('on', +q.getAttribute('data-k') === k); });
+      clearTimeout(svg.__dlsReo);
+      svg.__dlsReo = setTimeout(function () { var on = svg.querySelector('path.s.on'); if (on) svg.insertBefore(on, svg.querySelector('path.hit')); }, 260);
+    }
+    // Legend: a row of pills after the chart. Picking a name brings that series forward.
+    var lg = el.parentElement && el.parentElement.querySelector(':scope > .legend');
+    if (o.legend !== false && series.length > 1) {
+      if (!lg) { lg = document.createElement('div'); lg.className = 'legend'; el.insertAdjacentElement('afterend', lg); }
+      lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', 'Pick a series to highlight');
+      lg.innerHTML = series.map(function (s, i) {
+        return '<button type="button" data-k="' + i + '" aria-pressed="' + (i === lead) + '"><i class="sw" style="background:var(--hl-' + (i + 1) + ');--g:var(--glow-' + (i + 1) + ')"></i>' + esc(s.name) + '</button>';
+      }).join('');
+      var lb = Array.prototype.slice.call(lg.querySelectorAll('button'));
+      lb.forEach(function (b, k) {
+        b.addEventListener('click', function () { pinned = k; lb.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === k)); }); focus(k); });
+        b.addEventListener('pointerenter', function () { focus(k); });
+        b.addEventListener('pointerleave', function () { focus(pinned); });
+      });
+      svg.addEventListener('pointerover', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k != null) focus(+k); });
+      svg.addEventListener('pointerleave', function () { focus(pinned); });
+    }
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(el); else draw();
+    draw();
+    return { redraw: draw, focus: focus };
+  }
+  function barChart(el, o) {
+    var svg = prepSvg(el, o.label || 'Bar chart');
+    var vals = o.values || [], labels = o.labels || [];
+    var hi = o.highlight == null ? vals.length - 1 : o.highlight;
+    var max = o.max || niceMax(Math.max.apply(null, vals) * 1.1);
+    var uid = 'dlsb' + Math.random().toString(36).slice(2, 8);
+    function draw() {
+      var W = svg.clientWidth, H = svg.clientHeight || 180, L = 34, R = 4, T = 14, B = 22;
+      if (W < L + R + 60) return;
+      var h = [], y = grid(h, W, H, L, R, T, B, max, o.unit), n = vals.length, bw = (W - L - R) / n;
+      h.push('<defs><linearGradient id="' + uid + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hl-1)" stop-opacity="1"/><stop offset="1" stop-color="var(--hl-1)" stop-opacity=".84"/></linearGradient>' +
+        '<linearGradient id="' + uid + 's" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>');
+      vals.forEach(function (v, i) {
+        var x0 = L + i * bw + 1, w = bw - 2, top = y(v), on = i === hi, r = Math.min(4, w / 2);
+        var bd = 'M' + x0 + ' ' + y(0) + 'V' + (top + r) + 'Q' + x0 + ' ' + top + ' ' + (x0 + r) + ' ' + top + 'H' + (x0 + w - r) + 'Q' + (x0 + w) + ' ' + top + ' ' + (x0 + w) + ' ' + (top + r) + 'V' + y(0) + 'Z';
+        var tip = esc((labels[i] || '') + ': ' + fmt(v) + (o.unit || ''));
+        h.push('<path class="bar' + (on ? ' hlbar' : '') + '" style="--i:' + i + (on ? ';--g:var(--glow-1)' : '') + '" d="' + bd + '" fill="' + (on ? 'url(#' + uid + 't)' : 'var(--chart-mono-4)') + '"' + (on ? ' stroke="rgb(255 255 255 / 55%)" stroke-width="1" vector-effect="non-scaling-stroke"' : '') + '><title>' + tip + '</title></path>');
+        if (on) {
+          h.push('<path class="bar hlbar hlsheen" aria-hidden="true" style="--i:' + i + '" d="' + bd + '" fill="url(#' + uid + 's)" pointer-events="none"/>');
+          h.push('<text class="lbl" x="' + (x0 + w) + '" y="' + (top - 5) + '" text-anchor="end">' + esc(fmt(v) + (o.unit || '')) + '</text>');
+        }
+        if (W >= 420 || (n - 1 - i) % 2 === 0) h.push('<text x="' + (x0 + w / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(labels[i] || '') + '</text>');
+      });
+      svg.innerHTML = h.join('');
+    }
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(el); else draw();
+    draw();
+    return { redraw: draw };
+  }
+
+  /* ---------- Audit ---------- */
+  // Lists what this page breaks among the rules a script can check. Run DLS.audit() in the console.
+  function audit(scope) {
+    var out = [];
+    var roots = scope ? [scope] : Array.prototype.slice.call(document.querySelectorAll('.dls')).filter(function (r) { return !(r.parentElement && r.parentElement.closest('.dls')); });
+    if (!roots.length) out.push('No element has class "dls". Put class="panel dls ambient" on the dashboard root.');
+    roots.forEach(function (root) {
+      var name = root.getAttribute('data-wash');
+      if (!root.classList.contains('panel') || !root.classList.contains('ambient')) out.push('The root needs class="panel dls ambient".');
+      if (!name) out.push('The root has no data-wash. Set data-wash to the dashboard name so it gets its own background.');
+      if (!rm.matches && !root.classList.contains('motion')) out.push('The root has no "motion" class, so nothing animates. Is dls.js loaded after the page?');
+      root.querySelectorAll('button, a[role=button]').forEach(function (b) {
+        var label = (b.getAttribute('aria-label') || b.textContent || '').trim() || '(no label)';
+        var svg = b.querySelector('svg');
+        if (b.classList.contains('replay') || b.closest('.legend')) return;
+        if (svg && !b.hasAttribute('data-ic')) out.push('Button "' + label + '" has an icon but no data-ic, so its icon does not move on tap.');
+        if (b.hasAttribute('data-ic')) {
+          var ic = b.getAttribute('data-ic');
+          if (IC.indexOf(ic) < 0) out.push('Button "' + label + '" has data-ic="' + ic + '", which is not one of: ' + IC.join(', ') + '.');
+          if (!b.querySelector('svg.i')) out.push('Button "' + label + '" has data-ic but its icon is not an inline <svg class="i">. Icon fonts and <img> icons cannot animate.');
+          if (ic === 'tick' && !b.querySelector('svg.i .tk[pathLength]')) out.push('Button "' + label + '" uses data-ic="tick" but its tick path needs class="tk" and pathLength="1".');
+        }
+      });
+      root.querySelectorAll('svg[role=img]').forEach(function (s) {
+        if (!s.getAttribute('aria-label')) out.push('A chart <svg role="img"> has no aria-label.');
+        if (!s.closest('.card')) out.push('A chart sits outside a .card, so its entrance never plays.');
+      });
+      if (root.querySelector('[data-money]') && !root.querySelector('[data-money-toggle]')) out.push('Money is masked but there is no [data-money-toggle] Show button.');
+    });
+    return out.length ? out : ['No problems found by the script. Still go through the checklist in AGENTS.md.'];
+  }
+
+  window.DLS = {
+    version: VERSION,
+    init: scan,
+    replay: function (root) { (root ? [root] : document.querySelectorAll('.dls')).forEach(arm); },
+    washFor: washFor,
+    washCSS: washCSS,
+    playIcon: playIcon,
+    reveal: reveal,
+    lineChart: lineChart,
+    barChart: barChart,
+    audit: audit
+  };
+
+  function start() {
+    scan();
+    // Batch changes once per frame: charts that redraw often should not cost much.
+    var queue = new Set(), raf = 0;
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) queue.add(n); }); });
+      if (queue.size && !raf) raf = requestAnimationFrame(function () {
+        raf = 0; var q = queue; queue = new Set();
+        q.forEach(function (n) { if (n.isConnected) scan(n); });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- dls.js end -->
 <script>
 {
 const DATA={"new":{"dark":{"hl-1":"#00eef8","hl-2":"#8ff742","hl-3":"#ff58c5","hl-4":"#ff9246","hl-5":"#af87ff"}},"rows":[["background","oklch(0.145 0 0)","#0c0d11"],["foreground","oklch(0.985 0 0)","#f5f7fa"],["card","oklch(0.205 0 0)","#15171c"],["muted","oklch(0.269 0 0)","#22252c"],["secondary","oklch(0.269 0 0)","#22252c"],["muted-foreground","oklch(0.708 0 0)","#a9acb4"],["border","oklch(1 0 0 / 10%)","rgb(255 255 255 / 8%)"],["primary","oklch(0.922 0 0)","#f5f7fa"],["chart-mono-4","#404040","#3a3e47"],["glass","rgb(255 255 255 / 6%)","rgb(255 255 255 / 7%)"],["fill","none","rgb(255 255 255 / 8%)"]],"hls":[["hl-1","#00eef8","The one series or value to watch."],["hl-2","#8ff742","Second category."],["hl-3","#ff58c5","Third category."],["hl-4","#ff9246","Fourth category."],["hl-5","#af87ff","Fifth category. Fold the rest into Other."]],"greys":[["background","#0c0d11","Page background."],["card","#15171c","Solid card, used where glass is turned off."],["fill","rgb(255 255 255 / 8%)","Grey pills: inputs, secondary buttons, badges."],["fill-strong","rgb(255 255 255 / 13%)","Hover and pressed grey pills."],["foreground","#f5f7fa","Main text."],["muted-foreground","#a9acb4","Labels, descriptions, axis text."],["border","rgb(255 255 255 / 8%)","Hairline borders."],["chart-mono-4","#3a3e47","Background bars that are not the focus."],["chart-grid","rgb(255 255 255 / 7%)","Chart grid lines."]],"stat":[["success","#00f5a0","Good status and good trends, with an icon and a word."],["warning","#ffd60a","Needs attention."],["info","#5ac8fa","Neutral news and links."],["destructive","#ff8a8f","Errors and bad trends."],["destructive-solid","#d42a3a","Solid red badge or button, white text."]]};
@@ -626,16 +1099,8 @@ function draw(svg,type){
   svg.innerHTML=h;
 }
 
-// selection groups: before = instant, after = sliding thumb
-const groups=[['.seg','button','aria-pressed','true','false'],['.tabs','button','aria-selected','true','false'],['.tabbar','button','aria-current','page',null]];
+// Legend: picking a name brings that series forward. Tabs, date range and tab bar thumbs come from dls.js.
 function wire(p,v4){
-  groups.forEach(([gs,bs,attr,on,off])=>p.querySelectorAll(gs).forEach(g=>{
-    const btns=[...g.querySelectorAll(bs)];let th=null;
-    if(v4){th=document.createElement('span');th.className='thumb';th.setAttribute('aria-hidden','true');g.prepend(th);g.style.setProperty('--n',btns.length);}
-    const set=i=>{btns.forEach((b,k)=>{if(k===i)b.setAttribute(attr,on);else if(off)b.setAttribute(attr,off);else b.removeAttribute(attr)});if(th)g.style.setProperty('--i',i);};
-    set(Math.max(0,btns.findIndex(b=>b.getAttribute(attr)===on)));
-    btns.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
-  }));
   if(!v4)return;
   const svg=p.querySelector('[data-chart=lines] svg'),lb=[...p.querySelectorAll('.legend button')];
   let pinned=0;
@@ -655,47 +1120,14 @@ document.querySelectorAll('[data-panel]').forEach(p=>{
   p.innerHTML=panelHTML(p.dataset.panel,p.dataset.mode);
   wire(p,v4);
   p.querySelectorAll('[data-chart]').forEach(c=>{const svg=c.querySelector('svg');const ro=new ResizeObserver(()=>draw(svg,c.dataset.chart));ro.observe(c);});
-  if(v4){
-    const rm=matchMedia('(prefers-reduced-motion: reduce)');
-    const cards=[...p.querySelectorAll('.card')].filter(c=>c.querySelector('svg[role=img],.fil')||c.hasAttribute('data-demo'));
-    const play=card=>{const svg=card.querySelector('svg[role=img]');
-      if(svg){svg.classList.remove('enter');void svg.getBoundingClientRect();svg.classList.add('enter');clearTimeout(svg._t);svg._t=setTimeout(()=>svg.classList.remove('enter'),1500);}
-      card.classList.add('in');if(card.hasAttribute('data-demo')&&p._demo){p._demo=false;demoIcons(card);}};
-    let io=null,alive=false;
-    const arm=()=>{p.classList.add('motion');cards.forEach(c=>{c.classList.remove('in');const s=c.querySelector('svg.enter');if(s)s.classList.remove('enter');});
-      if(!('IntersectionObserver' in window)){requestAnimationFrame(()=>cards.forEach(play));return;}
-      if(io)io.disconnect();
-      io=new IntersectionObserver(es=>{alive=true;es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);requestAnimationFrame(()=>play(e.target));});},{threshold:.25});
-      cards.forEach(c=>io.observe(c));
-      // safety: if the viewer never reports visibility, show everything rather than leave charts hidden
-      setTimeout(()=>{if(!alive){if(io)io.disconnect();cards.forEach(play);}},1500);};
-    const note=p.querySelector('.mnote');
-    const sync=()=>{note.hidden=!rm.matches;};sync();rm.addEventListener&&rm.addEventListener('change',sync);
-    if(!rm.matches)arm();
-    p.querySelector('.replay').addEventListener('click',()=>{p._demo=true;
-      const first=cards[0];const r=first.getBoundingClientRect();
-      const vis=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));const onScreen=vis>=Math.min(r.height,innerHeight)*.6;
-      if(!onScreen)first.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'center'});
-      setTimeout(arm,onScreen?0:450);});
-  }
+  // Demo only: Replay animations also plays every icon in the Icon taps card, one after another.
+  const rp=p.querySelector('.replay'),demo=p.querySelector('[data-demo]');
+  if(rp&&demo)rp.addEventListener('click',()=>setTimeout(()=>demoIcons(demo),500));
 });
 
-document.addEventListener('touchstart',()=>{},{passive:true});
-// press feedback that works the same on touch screens: a class while a finger or pointer is down
-(()=>{let cur=null;const up=()=>{if(cur){cur.classList.remove('pressed');cur=null;}};
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.dls button');if(!b)return;up();cur=b;b.classList.add('pressed');},{passive:true});
-  ['pointerup','pointercancel','dragstart','scroll'].forEach(t=>document.addEventListener(t,()=>setTimeout(up,t==='pointerup'?90:0),{passive:true,capture:true}));})();
-
-// icon taps: one play per tap, type set by data-ic
-function playIcon(b){const svg=b.querySelector('svg.i');if(!svg)return;const a='ic-'+b.dataset.ic;
-  svg.classList.remove(a);void svg.getBoundingClientRect();svg.classList.add(a);
-  clearTimeout(svg._ic);svg._ic=setTimeout(()=>svg.classList.remove(a),700);}
-document.addEventListener('click',e=>{const b=e.target.closest('.dls [data-ic]');if(!b)return;
-  if(b.hasAttribute('aria-pressed')){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(!on)return;}
-  playIcon(b);});
 function demoIcons(card){[...card.querySelectorAll('[data-ic]')].forEach((b,i)=>setTimeout(()=>{
   if(b.hasAttribute('aria-pressed')){const was=b.getAttribute('aria-pressed');if(was==='true')return;b.setAttribute('aria-pressed','true');setTimeout(()=>b.setAttribute('aria-pressed',was),1100);}
-  playIcon(b);},250+i*110));}
+  window.DLS&&DLS.playIcon(b);},250+i*110));}
 
 }
 </script>

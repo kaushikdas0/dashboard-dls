@@ -1,8 +1,8 @@
 # Master dashboard DLS
 
-The design language for every personal dashboard and artifact. Tokens live in `tokens.css` and `tokens.json`. Part sizes live in `components.md`. This file holds the rules and the reasons.
+The design language for every personal dashboard and artifact. Tokens live in `tokens.css` and `tokens.json`. Part sizes live in `components.md`. The runtime that plays the animations lives in `dls.js`. How to build with it, step by step, is in `AGENTS.md`. This file holds the rules and the reasons.
 
-Version 2, 18 December 2026. Dark only.
+Version 2.1.0, 19 December 2026. Dark only. See `CHANGELOG.md` for every change.
 
 ## 1. Monochrome first
 
@@ -40,7 +40,7 @@ Each highlight has a `--glow-*` token: the same colour at 55%, used as a soft ha
 
 ## 4. Liquid glass
 
-- Cards are frosted glass (dark tint at 44%, blur 28px, saturation 1.7, a bright top edge) over a soft wash of the highlight colours on the dashboard background.
+- Cards are frosted glass (dark tint at 44%, blur 28px, saturation 1.7, a bright top edge) over a soft wash of the highlight colours on the dashboard background. Each dashboard has its own wash (section 16).
 - Coloured shapes and selected pills are tinted glass: a colour gradient, a shine on the top half and a bright top edge, with the glow underneath.
 - The selected tab, date range thumb and legend name are clear glass.
 - The nav bar and the phone tab bar float as glass.
@@ -60,7 +60,9 @@ When a chart scrolls into view, the leading line draws itself in, the other line
 
 ## 8. Icon taps
 
-Each icon moves once when tapped, in a way that matches what it does: the bell wiggles, refresh and settings spin, done draws its tick, favourite, like and save pop and fill with their colour, arrows nudge their way, and the rest give a soft bounce. Set the movement with `data-ic` on the button: `wiggle`, `spin`, `tick`, `pop`, `nudge-right`, `nudge-down` or `bounce`.
+Each icon moves once when tapped, in a way that matches what it does: the bell wiggles, refresh and settings spin, done draws its tick, favourite, like and save pop and fill with their colour, arrows nudge their way, and the rest give a soft bounce. Set the movement with `data-ic` on the button: `wiggle`, `spin`, `tick`, `pop`, `nudge-right`, `nudge-left`, `nudge-down`, `nudge-up` or `bounce`.
+
+This needs three things together: an inline `<svg class="i">` icon, the `data-ic` attribute, and `dls.js` on the page. The CSS holds the movements, but only `dls.js` starts one on each tap. Every button that holds an icon gets a movement, except Replay animations and the chart legend. `AGENTS.md`, section 7, has the full table, the timings and copy-paste markup.
 
 ## 9. Type
 
@@ -90,12 +92,19 @@ Amounts, balances and totals are masked, with a Show button that hides them agai
 
 Every sentence on the page is plain, complete English.
 
+## 16. Every dashboard has its own colour wash
+
+The colour wash is four soft pools of highlight colour behind the glass cards. Each dashboard gets its own layout of pools, so two dashboards never look the same, while the look and the contrast stay the same. Put the dashboard's name in `data-wash` on the root and `dls.js` picks the layout from it: the same name always gives the same wash. The pools alternate left and right from top to bottom, use four different highlights, and stay within fixed strengths (lime and tangerine 12% to 16%, the others 16% to 22%). Without `data-wash`, the page shows the approved version 2 layout. The ranges and the manual recipe are in `AGENTS.md`, section 8.
+
 ## Decided
 
 - Only the leading chart line glows. The other lines stay without a glow.
 - On devices set to reduce motion, animations stay off until Replay animations is pressed.
 
 ## Checks behind version 2
+
+These checks were made on version 2.0.0. Version 2.1.0 keeps the same colours, glass and wash strengths, so they still hold.
+
 
 - Colour blindness: the closest pair of highlight colours is 18.6 apart for the most common type, well above the target of 8.
 - Text contrast: main text is above 16 to 1 and grey text above 4.5 to 1 everywhere, including on glass cards over the brightest part of the colour wash. The white text on the red badge stays above 4.5 to 1.
